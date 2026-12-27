@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StreamSync IPTV — Web Management Panel</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #070A10;
+      --panel: #0F172A;
+      --card: #111827;
+      --input: #0B1220;
+      --border: #1E293B;
+      --blue: #38BDF8;
+      --gold: #FBBF24;
+      --green: #34D399;
+      --red: #F87171;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      padding: 12px 24px;
+      background: rgba(10, 13, 18, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 16px; }
+    .pill-badge { background: var(--blue); color: #04111E; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .email-tag { font-size: 12.5px; color: var(--muted); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: 9px; font-weight: 700; font-size: 13px;
+      border: 1px solid #334155; background: var(--card); color: var(--text);
+      cursor: pointer; transition: 0.12s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--blue); background: #172033; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--blue); color: #04111E; border-color: var(--blue); font-weight: 800; }
+    .btn-primary:hover:not(:disabled) { background: #7DD3FC; }
+    .btn-green { background: var(--green); color: #04111E; border-color: var(--green); font-weight: 800; }
+    .btn-gold { background: rgba(251, 191, 36, 0.14); color: var(--gold); border-color: rgba(251, 191, 36, 0.5); }
+    .btn-danger { background: rgba(248, 113, 113, 0.12); color: var(--red); border-color: rgba(248, 113, 113, 0.45); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    .auth-wrap {
+      min-height: calc(100vh - 64px);
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .auth-card {
+      width: 100%; max-width: 430px;
+      background: var(--panel); border: 1.5px solid var(--blue); border-radius: 16px; padding: 28px;
+    }
+    .auth-card h1 { margin: 0 0 6px; font-size: 22px; }
+    .auth-card p { margin: 0 0 20px; font-size: 13px; color: var(--muted); }
+
+    label { display: block; font-size: 12px; font-weight: 700; color: #CBD5E1; margin: 12px 0 5px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 9px;
+      border: 1px solid #334155; background: var(--input); color: var(--text); font-size: 14px;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--blue); }
+
+    .main { max-width: 1100px; margin: 0 auto; padding: 22px 20px 60px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .tab {
+      padding: 9px 16px; border-radius: 10px; font-weight: 800; font-size: 13px;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    }
+    .tab.active { background: var(--blue); color: #04111E; border-color: var(--blue); }
+
+    .panel-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; margin-bottom: 18px;
+    }
+    .panel-card h2 { margin: 0 0 4px; font-size: 18px; }
+    .panel-card .hint { margin: 0 0 16px; font-size: 12.5px; color: var(--muted); }
+
+    .row-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 8px;
+    }
+    .row-item.active { border-color: var(--green); background: #0E221D; }
+    .row-item.dragging { opacity: 0.45; border-style: dashed; border-color: var(--gold); }
+    .drag-handle { cursor: grab; color: var(--muted); font-size: 16px; padding-right: 4px; user-select: none; }
+    .row-title { font-weight: 700; font-size: 14px; }
+    .row-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .row-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; margin-left: 6px;
+    }
+    .badge-green { background: rgba(52, 211, 153, 0.16); color: var(--green); }
+    .badge-gold { background: rgba(251, 191, 36, 0.16); color: var(--gold); }
+    .badge-blue { background: rgba(56, 189, 248, 0.16); color: var(--blue); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 12px 14px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; margin-bottom: 10px;
+    }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .stat-val { font-size: 24px; font-weight: 900; color: var(--blue); }
+    .stat-lbl { font-size: 12px; color: var(--muted); }
+
+    .hidden { display: none !important; }
+    #toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 99;
+      background: var(--green); color: #04111E; font-weight: 800; font-size: 13.5px;
+      padding: 12px 18px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      display: none;
+    }
+    #toast.error { background: var(--red); color: #1F0606; }
+    .dirty-bar {
+      position: sticky; bottom: 14px; z-index: 25;
+      background: #0D2638; border: 1.5px solid var(--blue); border-radius: 12px;
+      padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <a href="../" style="display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none">
+        <span class="pill-badge">StreamSync</span>
+        <span>Web Management Panel</span>
+      </a>
+    </div>
+    <div class="topbar-right">
+      <span id="userEmailTag" class="email-tag"></span>
+      <button id="btnRefreshCloud" class="btn btn-sm hidden" onclick="loadFromCloud(true)">↻ Reload Cloud</button>
+      <button id="btnPushTop" class="btn btn-green btn-sm hidden" onclick="pushAllToCloud()">☁ Push to All TVs</button>
+      <button id="btnSignOut" class="btn btn-danger btn-sm hidden" onclick="signOut()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- Auth View -->
+  <div id="authView" class="auth-wrap">
+    <div class="auth-card">
+      <h1>Sign in to StreamSync</h1>
+      <p>Use the same email &amp; password you use on your TV to manage playlists, favorites, EPG, profiles &amp; parental controls.</p>
+      <label for="authEmail">Email</label>
+      <input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" />
+      <label for="authPassword">Password</label>
+      <input id="authPassword" type="password" placeholder="Password" autocomplete="current-password" />
+      <div id="authError" style="color:var(--red);font-size:12.5px;margin-top:10px;"></div>
+      <div style="display:flex;gap:10px;margin-top:18px;">
+        <button id="btnSignIn" class="btn btn-primary" style="flex:1" onclick="handleAuth(false)">Sign In</button>
+        <button id="btnSignUp" class="btn" style="flex:1" onclick="handleAuth(true)">Create Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard View -->
+  <div id="dashView" class="main hidden">
+    <div class="tabs">
+      <button class="tab active" data-tab="playlists" onclick="switchTab('playlists')">📡 Playlists</button>
+      <button class="tab" data-tab="favorites" onclick="switchTab('favorites')">★ Favorites &amp; Order</button>
+      <button class="tab" data-tab="epg" onclick="switchTab('epg')">📺 Categories &amp; EPG</button>
+      <button class="tab" data-tab="profiles" onclick="switchTab('profiles')">👥 Profiles &amp; Parental</button>
+      <button class="tab" data-tab="sync" onclick="switchTab('sync')">☁ Sync Status</button>
+    </div>
+
+    <!-- TAB 1: PLAYLISTS -->
+    <section id="tab-playlists" class="tab-section">
+      <div class="panel-card">
+        <h2>Saved Playlists</h2>
+        <p class="hint">Add, edit, or switch Xtream Codes and M3U playlists (including v6.4 Custom User-Agent &amp; Failover Mirror Host).</p>
+        <div id="playlistList"></div>
+      </div>
+
+      <div class="panel-card">
+        <h2 id="plFormTitle">Add New Playlist</h2>
+        <p class="hint">Changes sync directly to your Supabase profile and load on every TV signed into your account.</p>
+        <input type="hidden" id="plEditId" value="" />
+        <div class="grid-2">
+          <div>
+            <label for="plType">Playlist Type</label>
+            <select id="plType" onchange="togglePlTypeFields()">
+              <option value="xtream">Xtream Codes API</option>
+              <option value="m3u">M3U Playlist URL</option>
+            </select>
+          </div>
+          <div>
+            <label for="plName">Playlist Name</label>
+            <input id="plName" placeholder="e.g. Living Room IPTV" />
+          </div>
+        </div>
+        <label id="plUrlLabel" for="plUrl">Server URL (e.g. http://provider.com:8080)</label>
+        <input id="plUrl" placeholder="http://provider.com:8080" />
+        <div id="plXtreamFields" class="grid-2">
+          <div>
+            <label for="plUser">Username</label>
+            <input id="plUser" placeholder="Username" />
+          </div>
+          <div>
+            <label for="plPass">Password</label>
+            <input id="plPass" type="text" placeholder="Password" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="plUa">Custom User-Agent (Optional, v6.4+)</label>
+            <input id="plUa" placeholder="Default: IPTVSmartersPlayer" />
+          </div>
+          <div>
+            <label for="plFailover">Backup / Failover Host URL (Optional, v6.4+)</label>
+            <input id="plFailover" placeholder="http://backup-host.com:8080" />
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <button class="btn btn-primary" onclick="savePlaylistForm()">Save Playlist &amp; Set Active</button>
+          <button class="btn" onclick="resetPlaylistForm()">Clear Form</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FAVORITES -->
+    <section id="tab-favorites" class="tab-section hidden">
+      <div class="panel-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <div>
+            <h2>Favorite Channels — Drag &amp; Drop to Reorder</h2>
+            <p class="hint" style="margin-bottom:0">Drag rows by the ☰ handle (or use ▲ / ▼ buttons) to set your exact TV Guide Favorites order.</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-sm" onclick="sortFavoritesAlpha()">Sort A → Z</button>
+          </div>
+        </div>
+        <div id="favoritesList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CATEGORIES & EPG -->
+    <section id="tab-epg" class="tab-section hidden">
+      <div class="panel-card">
+        <h2>Guide Display &amp; EPG Time Offset</h2>
+        <p class="hint">Synced across all TVs running v6.4+.</p>
+        <div class="toggle-row">
+          <div>
+            <div class="row-title">📚 One Row per Channel (Group Variants)</div>
+            <div class="row-sub">Collapse duplicate SD / HD / FHD / 4K / Backup feeds into one row with auto-failover</div>
+          </div>
+          <button id="btnToggleVariants" class="btn btn-sm" onclick="toggleGroupVariants()">OFF</button>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="row-title">🕒 EPG Time Offset</div>
+            <div class="row-sub" id="epgOffsetLabel">0h (Default)</div>
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-sm" onclick="adjustEpgOffset(-60)">-1h</button>
+            <button class="btn btn-sm" onclick="adjustEpgOffset(-30)">-30m</button>
+            <button class="btn btn-sm" onclick="adjustEpgOffset(0, true)">Reset</button>
+            <button class="btn btn-sm" onclick="adjustEpgOffset(30)">+30m</button>
+            <button class="btn btn-sm" onclick="adjustEpgOffset(60)">+1h</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h2>XMLTV EPG Sources</h2>
+        <p class="hint">Select the active EPG guide source or add custom .xml / .xml.gz URLs.</p>
+        <div id="epgSourcesList"></div>
+        <div class="grid-2" style="margin-top:12px;">
+          <div>
+            <label for="epgName">Custom EPG Name</label>
+            <input id="epgName" placeholder="e.g. USA Sports XMLTV" />
+          </div>
+          <div>
+            <label for="epgUrl">XMLTV URL (.xml or .xml.gz)</label>
+            <input id="epgUrl" placeholder="https://example.com/epg.xml.gz" />
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="addCustomEpg()">＋ Add Custom EPG Source</button>
+      </div>
+
+      <div class="panel-card">
+        <h2>Live Category Order, Pinned &amp; Hidden Groups</h2>
+        <p class="hint">Pin top groups, reorder categories, or unhide hidden groups.</p>
+        <div id="categoryOrderList"></div>
+        <h3 style="font-size:14px;color:var(--gold);margin:16px 0 8px;">Hidden Categories</h3>
+        <div id="hiddenGroupsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROFILES & PARENTAL -->
+    <section id="tab-profiles" class="tab-section hidden">
+      <div class="panel-card">
+        <h2>Household Profiles</h2>
+        <p class="hint">Separate favorites, watchlists, and progress per family member. Kids profiles auto-enable PIN lock; Simple TV enables large easy-read tiles.</p>
+        <div id="profilesList"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <button class="btn btn-gold btn-sm" onclick="addPresetProfile('Kids', '🧒', true, false)">＋ Add Kids Profile (PIN)</button>
+          <button class="btn btn-sm" onclick="addPresetProfile('Parents', '👴', false, true)">＋ Add Parents / Simple TV</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;max-width:420px;">
+          <input id="customProfName" placeholder="Custom profile name (e.g. Bedroom, Guest)" />
+          <button class="btn btn-primary btn-sm" onclick="addCustomProfile()">Add</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h2>Parental Controls (4-Digit PIN + Blurred Cover Art)</h2>
+        <p class="hint">Hashes your 4-digit PIN locally in your browser using the exact same salted SHA-256 format as StreamSync TV.</p>
+        <div class="toggle-row">
+          <div>
+            <div class="row-title">🔒 Parental Controls Enabled</div>
+            <div class="row-sub" id="pinStatusText">No PIN configured yet</div>
+          </div>
+          <button id="btnToggleParental" class="btn btn-sm" onclick="toggleParentalEnabled()">OFF</button>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="row-title">🔞 Auto-Lock Adult Categories &amp; Blur Art</div>
+            <div class="row-sub">Automatically locks adult live groups, movies, and shows</div>
+          </div>
+          <button id="btnToggleAutoAdult" class="btn btn-sm" onclick="toggleAutoAdult()">ON</button>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-end;max-width:420px;margin-top:10px;">
+          <div style="flex:1">
+            <label for="newPinInput">Set / Change 4-Digit PIN</label>
+            <input id="newPinInput" maxlength="4" inputmode="numeric" placeholder="e.g. 1234" />
+          </div>
+          <button class="btn btn-primary" onclick="setParentalPin()">Update PIN</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SYNC STATUS -->
+    <section id="tab-sync" class="tab-section hidden">
+      <div class="panel-card">
+        <h2>Multi-Device Cloud Sync Overview</h2>
+        <p class="hint">Your TVs automatically pull updates when opened/resumed, or anytime via Options → Live Sync Now.</p>
+        <div class="stat-grid" id="syncStatsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Sticky Unsaved Changes Bar -->
+    <div id="dirtyBar" class="dirty-bar hidden">
+      <div>
+        <strong style="color:var(--gold)">Unsaved changes ready to push</strong>
+        <div style="font-size:12px;color:var(--muted)">Click Push to All TVs to save to Supabase right now.</div>
+      </div>
+      <button class="btn btn-green" onclick="pushAllToCloud()">☁ Push to All TVs</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
