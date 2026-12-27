@@ -176,6 +176,7 @@
       <button class="tab" data-tab="favorites" onclick="switchTab('favorites')">★ Favorites &amp; Order</button>
       <button class="tab" data-tab="epg" onclick="switchTab('epg')">📺 Categories &amp; EPG</button>
       <button class="tab" data-tab="profiles" onclick="switchTab('profiles')">👥 Profiles &amp; Parental</button>
+      <button class="tab" data-tab="family" onclick="switchTab('family')">🎁 Family Setup</button>
       <button class="tab" data-tab="sync" onclick="switchTab('sync')">☁ Sync Status</button>
     </div>
 
@@ -345,7 +346,53 @@
       </div>
     </section>
 
-    <!-- TAB 5: SYNC STATUS -->
+    <!-- TAB 5: HEADLESS FAMILY SETUP -->
+    <section id="tab-family" class="tab-section hidden">
+      <div class="panel-card">
+        <h2>🎁 Headless Family TV Setup Builder</h2>
+        <p class="hint">Pre-configure a parent's or relative's TV (Simple TV Mode, big channel tiles, idle auto-return timer, and optional playlist) and generate a 6-character Setup Code ready to apply on any TV in 1 click.</p>
+        <div class="grid-2">
+          <div>
+            <label for="famName">Preset / TV Name</label>
+            <input id="famName" placeholder="e.g. Mom's Living Room TV" />
+          </div>
+          <div>
+            <label for="famCode">6-Char Family Code (auto-generated if blank)</label>
+            <input id="famCode" maxlength="8" placeholder="e.g. MOM429" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="famSimple">TV Mode</label>
+            <select id="famSimple">
+              <option value="true">Simple TV Mode ON (Big Channel Tiles)</option>
+              <option value="false">Full StreamSync Hub</option>
+            </select>
+          </div>
+          <div>
+            <label for="famIdle">Idle Auto-Return to Live TV</label>
+            <select id="famIdle">
+              <option value="0">OFF</option>
+              <option value="2">2 Minutes</option>
+              <option value="5" selected>5 Minutes</option>
+              <option value="10">10 Minutes</option>
+            </select>
+          </div>
+        </div>
+        <label for="famFavs">Big Favorite Channels (comma-separated — matched automatically on the TV)</label>
+        <input id="famFavs" placeholder="CBS, NBC, ABC, FOX, ESPN, CNN, Hallmark" />
+        <div style="display:flex;gap:10px;margin-top:14px;">
+          <button class="btn btn-green" onclick="saveFamilyPreset()">＋ Save Family Setup Preset</button>
+        </div>
+      </div>
+      <div class="panel-card">
+        <h2>Saved Family Setup Presets</h2>
+        <p class="hint">Push to Cloud, then open Options → Household &amp; Family → Headless Family Setup on the target TV and enter the 6-char code or select the preset.</p>
+        <div id="familyPresetsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: SYNC STATUS -->
     <section id="tab-sync" class="tab-section hidden">
       <div class="panel-card">
         <h2>Multi-Device Cloud Sync Overview</h2>
