@@ -111,6 +111,10 @@ function ensureMediaDefaults(raw) {
   m.seriesWatchLaterIds = Array.isArray(m.seriesWatchLaterIds) ? m.seriesWatchLaterIds : [];
   m.watchedMovieIds = Array.isArray(m.watchedMovieIds) ? m.watchedMovieIds : [];
   m.watchedEpisodeIds = Array.isArray(m.watchedEpisodeIds) ? m.watchedEpisodeIds : [];
+  m.watchedSeriesIds = Array.isArray(m.watchedSeriesIds) ? m.watchedSeriesIds : [];
+  m.watchedTitleKeys = Array.isArray(m.watchedTitleKeys) ? m.watchedTitleKeys : [];
+  m.userMediaRatings = (m.userMediaRatings && typeof m.userMediaRatings === "object") ? m.userMediaRatings : {};
+  m.familySetupPresets = Array.isArray(m.familySetupPresets) ? m.familySetupPresets : [];
   m.movieProgress = (m.movieProgress && typeof m.movieProgress === "object") ? m.movieProgress : {};
   m.seriesProgress = (m.seriesProgress && typeof m.seriesProgress === "object") ? m.seriesProgress : {};
   return m;
@@ -318,6 +322,7 @@ function renderAll() {
   renderFavorites();
   renderEpgAndCategories();
   renderProfilesAndParental();
+  renderFamilyPresets();
   renderSyncTab();
 }
 
@@ -764,7 +769,75 @@ async function setParentalPin() {
   showToast("4-digit PIN updated & Parental Controls enabled! Click Push to All TVs.");
 }
 
-// ---------------- Tab 5: Sync Overview ----------------
+// ---------------- Tab 5: Headless Family Setup ----------------
+function genFamilyCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let out = "";
+  for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
+
+function renderFamilyPresets() {
+  const el = document.getElementById("familyPresetsList");
+  if (!el) return;
+  const list = mediaPrefs.familySetupPresets || [];
+  if (list.length === 0) {
+    el.innerHTML = `<div class="hint">No Family Setup presets yet. Create one above and click Push to All TVs!</div>`;
+    return;
+  }
+  el.innerHTML = list.map(p => `
+    <div class="row-item">
+      <div>
+        <div class="row-title">🎁 ${esc(p.name)} <span class="badge badge-green">${esc(p.code)}</span> <span class="badge badge-blue">${p.simpleTvMode ? "Simple TV" : "Full Hub"}</span></div>
+        <div class="row-sub">Idle: ${p.idleReturnMinutes || 0}m • Channels: ${esc((p.favoriteChannelNames || []).join(", ") || "All existing favorites")}</div>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-danger btn-sm" onclick="deleteFamilyPreset('${esc(p.code)}')">Delete</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function saveFamilyPreset() {
+  const name = (document.getElementById("famName").value || "").trim() || "Family TV";
+  const rawCode = (document.getElementById("famCode").value || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const code = rawCode || genFamilyCode();
+  const simpleTvMode = document.getElementById("famSimple").value === "true";
+  const idleReturnMinutes = parseInt(document.getElementById("famIdle").value, 10) || 0;
+  const favs = (document.getElementById("famFavs").value || "").split(",").map(s => s.trim()).filter(Boolean);
+  const preset = {
+    code,
+    name,
+    roomName: name,
+    simpleTvMode,
+    idleReturnMinutes,
+    useHlsForLive: false,
+    favoriteChannelNames: favs,
+    providerType: "",
+    serverUrl: "",
+    username: "",
+    password: "",
+    m3uUrl: "",
+    macAddress: "",
+    createdAtMs: Date.now()
+  };
+  mediaPrefs.familySetupPresets = (mediaPrefs.familySetupPresets || []).filter(x => (x.code || "").toUpperCase() !== code);
+  mediaPrefs.familySetupPresets.push(preset);
+  document.getElementById("famName").value = "";
+  document.getElementById("famCode").value = "";
+  document.getElementById("famFavs").value = "";
+  markDirty(true);
+  renderFamilyPresets();
+  showToast("🎁 Saved Family Preset (" + code + ")! Click Push to All TVs.");
+}
+
+function deleteFamilyPreset(code) {
+  mediaPrefs.familySetupPresets = (mediaPrefs.familySetupPresets || []).filter(x => x.code !== code);
+  markDirty(true);
+  renderFamilyPresets();
+}
+
+// ---------------- Tab 6: Sync Overview ----------------
 function renderSyncTab() {
   const lastSync = mediaPrefs.updatedAtMs
     ? new Date(mediaPrefs.updatedAtMs).toLocaleString()
@@ -773,9 +846,11 @@ function renderSyncTab() {
     ["Saved Playlists", mediaPrefs.savedPlaylists.length],
     ["Favorite Channels", favoriteChannels.length],
     ["Household Profiles", mediaPrefs.profiles.length],
+    ["Family Setup Presets", (mediaPrefs.familySetupPresets || []).length],
     ["Movies in My List", mediaPrefs.movieWatchLaterIds.length],
     ["Shows in My List", mediaPrefs.seriesWatchLaterIds.length],
     ["Watched Movies", mediaPrefs.watchedMovieIds.length],
+    ["Rated Titles", Object.keys(mediaPrefs.userMediaRatings || {}).filter(k => !k.startsWith("m:") && !k.startsWith("s:")).length],
     ["Continue Watching", Object.keys(mediaPrefs.movieProgress).length + Object.keys(mediaPrefs.seriesProgress).length],
     ["Last Cloud Update", lastSync]
   ];
