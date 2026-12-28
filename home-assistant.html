@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StreamSync IPTV — Home Assistant Smart Home &amp; Cinema Lights Guide</title>
+  <style>
+    :root {
+      --bg:#070A10;
+      --panel:#0F172A;
+      --card:#111827;
+      --border:#1E293B;
+      --blue:#38BDF8;
+      --gold:#FBBF24;
+      --green:#34D399;
+      --red:#F87171;
+      --text:#F8FAFC;
+      --muted:#94A3B8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      padding:20px 16px 48px;
+    }
+    .wrap { max-width:680px; margin:0 auto; }
+    .card {
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:22px;
+      margin-bottom:16px;
+    }
+    .badge {
+      display:inline-block;
+      background:rgba(52,211,153,0.16);
+      color:var(--green);
+      padding:4px 11px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:800;
+      letter-spacing:0.4px;
+      margin-bottom:10px;
+    }
+    h1 { margin:0 0 8px; font-size:24px; color:var(--blue); line-height:1.25; }
+    h2 { margin:0 0 10px; font-size:17px; color:var(--gold); }
+    h3 { margin:14px 0 6px; font-size:14px; color:var(--green); }
+    p, li { color:#CBD5E1; font-size:14px; line-height:1.6; }
+    ol, ul { padding-left:20px; margin:8px 0; }
+    li { margin-bottom:6px; }
+    .step-pill {
+      display:inline-block;
+      background:var(--blue);
+      color:#04111E;
+      font-weight:900;
+      font-size:11px;
+      padding:2px 8px;
+      border-radius:999px;
+      margin-right:6px;
+      vertical-align:middle;
+    }
+    .code {
+      display:inline-block;
+      background:#060A12;
+      border:1px solid #263142;
+      border-radius:6px;
+      padding:2px 7px;
+      font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+      font-size:12.5px;
+      color:var(--gold);
+    }
+    .tip-box {
+      background:#0B1220;
+      border-left:3px solid var(--blue);
+      border-radius:8px;
+      padding:12px 14px;
+      margin-top:12px;
+      font-size:13px;
+      color:#CBD5E1;
+    }
+    .warn-box {
+      background:#1A1308;
+      border-left:3px solid var(--gold);
+      border-radius:8px;
+      padding:12px 14px;
+      margin-top:12px;
+      font-size:13px;
+      color:#FDE68A;
+    }
+    .grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));
+      gap:10px;
+      margin-top:10px;
+    }
+    .mini {
+      background:#0B111C;
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:12px;
+    }
+    .mini strong { display:block; color:var(--text); font-size:13.5px; margin-bottom:4px; }
+    .mini span { color:var(--muted); font-size:12.5px; line-height:1.45; display:block; }
+    a.btn {
+      display:inline-block;
+      text-decoration:none;
+      background:var(--blue);
+      color:#04111E;
+      font-weight:800;
+      font-size:13px;
+      padding:10px 16px;
+      border-radius:10px;
+      margin-top:10px;
+    }
+    .footer {
+      text-align:center;
+      color:var(--muted);
+      font-size:12px;
+      margin-top:20px;
+    }
+    .footer a { color:var(--blue); text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <span class="badge">HOME ASSISTANT • 60-SECOND SETUP</span>
+      <h1>🏡 Home Assistant Smart Home &amp; Cinema Lights</h1>
+      <p>Control your home's lights, scenes, switches, fans, blinds, locks, and thermostat right from your TV remote—and automatically dim the room when a movie or show starts, gently raise lights when you pause, and brighten back up when you finish.</p>
+    </div>
+
+    <div class="card">
+      <h2>3-Step Quick Setup (No TV Typing Needed)</h2>
+
+      <h3><span class="step-pill">STEP 1</span> Find Your Home Assistant URL</h3>
+      <p>You can use any URL your TV can reach on your home Wi-Fi:</p>
+      <ul>
+        <li><strong>Local IP (Most Reliable):</strong> <span class="code">http://192.168.1.50:8123</span> (check your router or Home Assistant → <em>Settings → System → Network</em>)</li>
+        <li><strong>Local Hostname:</strong> <span class="code">http://homeassistant.local:8123</span></li>
+        <li><strong>Nabu Casa / Remote HTTPS:</strong> <span class="code">https://your-id.ui.nabu.casa</span></li>
+      </ul>
+      <div class="warn-box">
+        <strong>TV Tip:</strong> Some Android TVs &amp; Firesticks don't resolve <span class="code">.local</span> addresses. If <span class="code">homeassistant.local:8123</span> doesn't connect, switch to your Home Assistant server's local IP address (e.g. <span class="code">http://192.168.5.20:8123</span>).
+      </div>
+
+      <h3><span class="step-pill">STEP 2</span> Create a Long-Lived Access Token (15 Seconds)</h3>
+      <ol>
+        <li>Open the <strong>Home Assistant</strong> app (or web dashboard) on your phone.</li>
+        <li>Tap your <strong>Profile Name / Initials</strong> in the bottom-left corner.</li>
+        <li>Tap the <strong>Security</strong> tab at the top, then scroll to the bottom to <strong>Long-Lived Access Tokens</strong>.</li>
+        <li>Tap <strong>Create Token</strong>, name it <em>StreamSync TV</em>, and tap <strong>Copy</strong>.</li>
+      </ol>
+
+      <h3><span class="step-pill">STEP 3</span> Scan the QR Code on Your TV</h3>
+      <ol>
+        <li>On your TV, open <strong>🏡 HA Setup / Smart Home</strong> on the top bar of the Home Hub (or go to <strong>Options → 🏆 Sports &amp; Whole-Home → Home Assistant</strong>).</li>
+        <li>Make sure your phone and TV are on the <strong>same Wi-Fi network</strong>, then scan the <strong>Pair QR</strong> code on the right side of the TV screen.</li>
+        <li>Paste your Home Assistant URL and Long-Lived Access Token into the phone page and tap <strong>🔌 Connect to StreamSync TV</strong>.</li>
+        <li>Your TV automatically tests the connection and loads all of your devices!</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>🎬 Setting Up Automatic Cinema Lights</h2>
+      <p>Switch to the <strong>⚡ Cinema Automations</strong> tab inside the Home Assistant screen on your TV:</p>
+      <div class="grid">
+        <div class="mini">
+          <strong>1. Pick Your Room Lights</strong>
+          <span>Check the lights or smart plugs you want controlled (e.g. Living Room Lamp, Overhead Lights, LED Strip).</span>
+        </div>
+        <div class="mini">
+          <strong>2. Choose Dim Levels</strong>
+          <span>Click <em>Movie Start</em> (e.g. 15% or OFF), <em>On Pause</em> (e.g. 55%), and <em>Movie Stop</em> (e.g. 100%) to cycle levels.</span>
+        </div>
+        <div class="mini">
+          <strong>3. Optional Scenes</strong>
+          <span>Prefer full color scenes? Pick any Home Assistant Scene/Script for Movie Start, Pause, Stop, or Live TV Start.</span>
+        </div>
+        <div class="mini">
+          <strong>4. Test Live on TV</strong>
+          <span>Use <em>🧪 Test Start</em>, <em>🧪 Test Pause</em>, and <em>🧪 Test Stop</em> right inside the menu to preview your lights instantly.</span>
+        </div>
+      </div>
+      <div class="tip-box">
+        <strong>Smart Safeguards Built In:</strong>
+        <ul>
+          <li><strong>Nighttime Only (6 PM – 5 AM):</strong> Enabled by default so watching a daytime show never triggers lights—toggle it off if you have a dark basement theater!</li>
+          <li><strong>Travel Mode Protection:</strong> Whenever <em>✈️ Travel Mode</em> is ON, StreamSync automatically skips Home Assistant automations so hotel movies never dim lights back at home.</li>
+          <li><strong>No Buffer Flashing:</strong> Pause/Resume triggers only fire when playback is actually paused or resumed—never during brief buffering.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>💡 Controlling Devices From Your TV Remote</h2>
+      <ul>
+        <li><strong>Quick Filter Pills:</strong> Filter by <em>All, Lights, Scenes, Switches, Scripts, Fans, Covers, Locks,</em> or <em>Climate</em>.</li>
+        <li><strong>1-Click Toggle &amp; Smooth Dimming:</strong> Click any device row to toggle it, or click the <strong>Dim</strong> button on any light to cycle <span class="code">20% → 50% → 80% → 100% → OFF</span> with a smooth 2-second fade.</li>
+        <li><strong>Pin Favorites (★):</strong> Pin your most-used room lights and scenes so they always appear right at the top.</li>
+        <li><strong>Map a Remote Button:</strong> Go to <strong>Options → 🎛 Remote &amp; Display → Remote Button Remapping</strong> and assign any spare key to <em>Open Home Assistant Smart Home</em> for 1-button access while watching TV!</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>🛠 Quick Troubleshooting</h2>
+      <ul>
+        <li><strong>QR page won't open on phone?</strong> Confirm your phone is on the same Wi-Fi network as the TV (not cellular data or a Guest Wi-Fi with client isolation).</li>
+        <li><strong>"HTTP 401 Unauthorized" error?</strong> Re-copy your Long-Lived Access Token—make sure there are no extra spaces or missing characters at the end.</li>
+        <li><strong>Unable to reach Home Assistant?</strong> Replace <span class="code">homeassistant.local</span> with your Home Assistant server's IP address (like <span class="code">http://192.168.5.50:8123</span>) and verify port <span class="code">8123</span>.</li>
+        <li><strong>Missing a device?</strong> StreamSync automatically hides <span class="code">unavailable</span> devices and read-only sensors so your TV list stays fast and clean. Click <strong>↻ Refresh</strong> after bringing a device online.</li>
+      </ul>
+      <a class="btn" href="https://streamsynciptv.github.io/">← Back to StreamSync IPTV</a>
+    </div>
+
+    <div class="footer">
+      StreamSync IPTV • <a href="https://streamsynciptv.github.io/">Home</a> • <a href="https://streamsynciptv.github.io/panel/">Web Management Panel</a> • <a href="https://streamsynciptv.github.io/unlock-takeover.html">TV Takeover Guide</a>
+    </div>
+  </div>
+</body>
+</html>
