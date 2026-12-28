@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StreamSync IPTV — Android 13/14 TV Takeover Unlock Guide</title>
+  <style>
+    :root { --bg:#070A10; --panel:#0F172A; --card:#111827; --border:#1E293B; --blue:#38BDF8; --gold:#FBBF24; --green:#34D399; --text:#F8FAFC; --muted:#94A3B8; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding:20px; }
+    .wrap { max-width:620px; margin:0 auto; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:22px; margin-bottom:16px; }
+    h1 { margin:0 0 8px; font-size:22px; color:var(--blue); }
+    h2 { margin:0 0 8px; font-size:16px; color:var(--gold); }
+    p, li { color:#CBD5E1; font-size:14px; line-height:1.55; }
+    ol { padding-left:20px; margin:8px 0; }
+    .cmd-box { background:#060A12; border:1.5px solid var(--gold); border-radius:10px; padding:14px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; color:var(--gold); word-break:break-all; margin:12px 0; }
+    button { width:100%; background:var(--green); color:#04111E; border:none; border-radius:10px; padding:14px; font-weight:800; font-size:15px; cursor:pointer; }
+    button:active { opacity:0.85; }
+    #copied { text-align:center; color:var(--green); font-weight:700; font-size:13px; margin-top:8px; min-height:20px; }
+    .badge { display:inline-block; background:rgba(56,189,248,0.16); color:var(--blue); padding:3px 10px; border-radius:999px; font-size:11px; font-weight:800; margin-bottom:10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <span class="badge">ONE-TIME 60-SECOND SETUP</span>
+      <h1>🔓 Unlock Full TV Home Takeover on Android 13 / 14</h1>
+      <p>When StreamSync IPTV is sideloaded via Downloader, Android 13/14 temporarily blocks Accessibility Services until unlocked once. After this one-time step, Home Takeover stays enabled permanently—even across future in-app updates!</p>
+    </div>
+
+    <div class="card">
+      <h2>Option A — Check TV App Info First (Fastest on Android 14+)</h2>
+      <ol>
+        <li>First try flipping <strong>StreamSync Home Takeover</strong> ON in TV Accessibility Settings once so Android logs the attempt.</li>
+        <li>Open <strong>TV Settings → Apps → StreamSync IPTV</strong> (stay on App Info—do <em>not</em> open Permissions).</li>
+        <li>Scroll all the way to the very bottom and click <strong>Allow restricted settings</strong>.</li>
+        <li>Go back to StreamSync → Step 1 → flip <strong>StreamSync Home Takeover</strong> ON!</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>Option B — If Your TV Hides That Button (No PC Needed)</h2>
+      <ol>
+        <li>On your TV: <strong>Settings → System → About → Android TV OS build</strong> → click OK <strong>7 times</strong> until it says <em>"You are now a developer."</em></li>
+        <li>Go back one screen → <strong>Developer options</strong> → turn <strong>USB Debugging ON</strong>.</li>
+        <li>Install the free <strong>atVTools</strong> app on your phone (or <strong>ADB TV</strong> from Play Store on your TV) and connect to your TV.</li>
+        <li>Tap below to copy this 1-line command and run it in the Console / Shell:</li>
+      </ol>
+      <div class="cmd-box" id="cmd">appops set com.streamsync.iptv ACCESS_RESTRICTED_SETTINGS allow</div>
+      <button onclick="copyCmd()">📋 Copy Unlock Command</button>
+      <div id="copied"></div>
+      <ol start="5">
+        <li>Return to <strong>StreamSync → Options → Remote &amp; Display → TV Home Takeover → Step 1</strong> and flip <strong>StreamSync Home Takeover</strong> ON!</li>
+      </ol>
+    </div>
+  </div>
+  <script>
+    async function copyCmd() {
+      const txt = document.getElementById('cmd').textContent.trim();
+      try {
+        await navigator.clipboard.writeText(txt);
+        document.getElementById('copied').textContent = '✓ Copied! Paste it into atVTools or ADB TV.';
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+        document.getElementById('copied').textContent = '✓ Copied! Paste it into atVTools or ADB TV.';
+      }
+    }
+  </script>
+</body>
+</html>
