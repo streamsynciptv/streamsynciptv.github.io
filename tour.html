@@ -240,6 +240,7 @@
       </div>
       <div class="controls">
         <button id="voiceToggle" class="ctl-btn on" onclick="toggleVoice()">🔊 Voice: ON</button>
+        <select id="voiceSelect" class="ctl-btn" style="max-width:155px;padding-right:8px;display:none" onchange="onVoicePicked(this.value)" title="Choose narrator voice"></select>
         <button id="autoTourBtn" class="ctl-btn" onclick="toggleAutoTour()">▶ Auto-Tour</button>
         <a class="ctl-btn" style="text-decoration:none" href="https://streamsynciptv.github.io/guide.html">📖 Manual</a>
       </div>
@@ -685,60 +686,213 @@ const ALL_ITEMS = [];
 SCREENS.forEach(s => s.items.forEach(it => ALL_ITEMS.push({ ...it, screenId: s.id, screenTab: s.tab })));
 
 let chosenVoice = null;
+let userPickedVoiceURI = localStorage.getItem('ss_tour_voice') || '';
+let availableEnglishVoices = [];
+let activeUtterance = null;
+let speechKeepAlive = null;
+let speechStartWatchdog = null;
+
+function cleanForSpeech(str) {
+  return (str || '')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}▶◀▲▼►▸⇥⏪⏩⏭↺●★⊞↗]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function populateVoiceSelect() {
+  const sel = document.getElementById('voiceSelect');
+  if (!sel) return;
+  if (!availableEnglishVoices.length) {
+    sel.style.display = 'none';
+    return;
+  }
+  sel.innerHTML = `<option value="__default__">🎙 Default Voice</option>` +
+    availableEnglishVoices.map(v =>
+      `<option value="${v.voiceURI.replace(/"/g, '&quot;')}">${v.name.slice(0, 26)}${v.localService ? '' : ' (Web)'}</option>`
+    ).join('');
+  sel.value = chosenVoice ? chosenVoice.voiceURI : '__default__';
+  sel.style.display = 'inline-flex';
+}
+
+function onVoicePicked(uri) {
+  userPickedVoiceURI = uri;
+  localStorage.setItem('ss_tour_voice', uri);
+  if (uri === '__default__') {
+    chosenVoice = null;
+  } else {
+    chosenVoice = availableEnglishVoices.find(v => v.voiceURI === uri) || null;
+  }
+  if (voiceEnabled) {
+    speakText('Voice updated. Tap any StreamSync button to hear what it does.', null);
+  }
+}
+
 function pickBestVoice() {
   if (!('speechSynthesis' in window)) return;
   const voices = window.speechSynthesis.getVoices() || [];
   if (!voices.length) return;
+  availableEnglishVoices = voices.filter(v => /^en/i.test(v.lang));
+  if (userPickedVoiceURI === '__default__') {
+    chosenVoice = null;
+    populateVoiceSelect();
+    return;
+  }
+  if (userPickedVoiceURI) {
+    const saved = availableEnglishVoices.find(v => v.voiceURI === userPickedVoiceURI);
+    if (saved) {
+      chosenVoice = saved;
+      populateVoiceSelect();
+      return;
+    }
+  }
+  // Prefer reliable local OS voices first so Android, iOS, and Windows speak immediately without hanging on remote voices
   const preferred = [
-    v => /en[-_]US/i.test(v.lang) && /(Samantha|Aria|Jenny|Guy|Google US English|Natural|Enhanced|Premium)/i.test(v.name),
+    v => v.localService && /en[-_]US/i.test(v.lang) && /(Samantha|Aria|Jenny|Guy|Zira|David|Mark|Enhanced|Natural)/i.test(v.name),
+    v => v.localService && /en[-_]US/i.test(v.lang) && v.default,
+    v => v.localService && /en[-_]US/i.test(v.lang),
+    v => v.localService && /^en/i.test(v.lang),
+    v => /en[-_]US/i.test(v.lang) && v.default,
     v => /en[-_]US/i.test(v.lang),
     v => /^en/i.test(v.lang)
   ];
+  chosenVoice = null;
   for (const fn of preferred) {
     const match = voices.find(fn);
-    if (match) { chosenVoice = match; return; }
+    if (match) { chosenVoice = match; break; }
   }
+  populateVoiceSelect();
 }
 if ('speechSynthesis' in window) {
   pickBestVoice();
   window.speechSynthesis.onvoiceschanged = pickBestVoice;
+  setTimeout(pickBestVoice, 400);
 }
 
 let speechGen = 0;
 
-function stopSpeech() {
-  speechGen++;
-  if ('speechSynthesis' in window) {
-    try { window.speechSynthesis.cancel(); } catch (e) {}
-  }
-  document.getElementById('speakingIndicator').classList.remove('on');
+function clearSpeechTimers() {
+  if (speechKeepAlive) { clearInterval(speechKeepAlive); speechKeepAlive = null; }
+  if (speechStartWatchdog) { clearTimeout(speechStartWatchdog); speechStartWatchdog = null; }
 }
 
-function speakText(text, onDone) {
-  stopSpeech();
+function setSpeakingStatus(text, isOn, isWarn) {
+  const ind = document.getElementById('speakingIndicator');
+  if (!ind) return;
+  ind.textContent = text;
+  ind.style.color = isWarn ? 'var(--gold)' : 'var(--green)';
+  ind.classList.toggle('on', !!isOn);
+}
+
+function stopSpeech() {
+  speechGen++;
+  clearSpeechTimers();
+  activeUtterance = null;
+  if ('speechSynthesis' in window) {
+    try {
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+      }
+    } catch (e) {}
+  }
+  setSpeakingStatus('🔊 Speaking explanation...', false, false);
+}
+
+function speakText(text, onDone, forceDefaultVoice) {
+  const synth = window.speechSynthesis;
+  const wasBusy = !!(synth && (synth.speaking || synth.pending));
+  speechGen++;
+  clearSpeechTimers();
+  activeUtterance = null;
   const gen = speechGen;
-  if (!voiceEnabled || !('speechSynthesis' in window)) {
+
+  if (!voiceEnabled) {
+    if (wasBusy) { try { synth.cancel(); } catch (e) {} }
+    setSpeakingStatus('', false, false);
     if (onDone) autoTourTimer = setTimeout(() => { if (gen === speechGen) onDone(); }, 4800);
     return;
   }
-  const u = new SpeechSynthesisUtterance(text);
-  if (chosenVoice) u.voice = chosenVoice;
-  u.lang = 'en-US';
-  u.rate = 1.03;
-  u.pitch = 1.0;
-  const ind = document.getElementById('speakingIndicator');
-  u.onstart = () => { if (gen === speechGen) ind.classList.add('on'); };
-  u.onend = () => {
+
+  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+    setSpeakingStatus('🔇 This browser does not support voice narration.', true, true);
+    if (onDone) autoTourTimer = setTimeout(() => { if (gen === speechGen) onDone(); }, 4800);
+    return;
+  }
+
+  const cleaned = cleanForSpeech(text);
+  const startUtterance = () => {
     if (gen !== speechGen) return;
-    ind.classList.remove('on');
-    if (onDone) autoTourTimer = setTimeout(() => { if (gen === speechGen) onDone(); }, 900);
+    const u = new SpeechSynthesisUtterance(cleaned);
+    activeUtterance = u; // Keep strong reference so Chrome/Safari does not GC mid-speech
+    if (!forceDefaultVoice && chosenVoice) {
+      u.voice = chosenVoice;
+      u.lang = chosenVoice.lang || 'en-US';
+    } else {
+      u.lang = 'en-US';
+    }
+    u.volume = 1.0;
+    u.rate = 1.0;
+    u.pitch = 1.0;
+
+    let started = false;
+    u.onstart = () => {
+      if (gen !== speechGen) return;
+      started = true;
+      if (speechStartWatchdog) { clearTimeout(speechStartWatchdog); speechStartWatchdog = null; }
+      setSpeakingStatus('🔊 Speaking explanation...', true, false);
+      // Chrome workaround: keep long utterances alive past ~14s
+      speechKeepAlive = setInterval(() => {
+        if (gen !== speechGen || !synth.speaking) { clearSpeechTimers(); return; }
+        try { synth.resume(); } catch (e) {}
+      }, 8000);
+    };
+    u.onend = () => {
+      if (gen !== speechGen) return;
+      clearSpeechTimers();
+      activeUtterance = null;
+      setSpeakingStatus('🔊 Speaking explanation...', false, false);
+      if (onDone) autoTourTimer = setTimeout(() => { if (gen === speechGen) onDone(); }, 850);
+    };
+    u.onerror = (ev) => {
+      if (gen !== speechGen) return;
+      clearSpeechTimers();
+      activeUtterance = null;
+      const errType = ev && ev.error ? ev.error : '';
+      if (!forceDefaultVoice && chosenVoice && errType !== 'interrupted' && errType !== 'canceled') {
+        // Selected voice failed — silently fall back to OS default voice
+        speakText(text, onDone, true);
+        return;
+      }
+      setSpeakingStatus('🔇 Audio blocked — check phone Silent switch / volume or tap 🔊 Speak', true, true);
+      if (onDone) autoTourTimer = setTimeout(() => { if (gen === speechGen) onDone(); }, 2800);
+    };
+
+    // Watchdog: if chosen voice silently stalls without firing onstart, retry with OS default voice
+    speechStartWatchdog = setTimeout(() => {
+      if (gen !== speechGen || started) return;
+      if (!forceDefaultVoice && chosenVoice) {
+        try { synth.cancel(); } catch (e) {}
+        speakText(text, onDone, true);
+      } else if (!synth.speaking) {
+        setSpeakingStatus('🔇 Tap 🔊 Speak or check device volume / Silent mode', true, true);
+      }
+    }, 900);
+
+    try {
+      if (synth.paused) synth.resume();
+      synth.speak(u);
+    } catch (e) {
+      setSpeakingStatus('🔇 Voice unavailable in this browser — tap 🔊 Speak to retry', true, true);
+    }
   };
-  u.onerror = () => {
-    if (gen !== speechGen) return;
-    ind.classList.remove('on');
-    if (onDone) autoTourTimer = setTimeout(() => { if (gen === speechGen) onDone(); }, 2500);
-  };
-  window.speechSynthesis.speak(u);
+
+  if (wasBusy) {
+    try { synth.cancel(); } catch (e) {}
+    // Brief delay prevents Chromium/Android from swallowing speak() right after cancel()
+    setTimeout(startUtterance, 60);
+  } else {
+    // Call synchronously inside the user's tap gesture so iOS Safari unlocks speech immediately
+    startUtterance();
+  }
 }
 
 function toggleVoice() {
@@ -746,7 +900,11 @@ function toggleVoice() {
   const btn = document.getElementById('voiceToggle');
   btn.textContent = voiceEnabled ? '🔊 Voice: ON' : '🔇 Voice: OFF';
   btn.classList.toggle('on', voiceEnabled);
-  if (!voiceEnabled) stopSpeech();
+  if (!voiceEnabled) {
+    stopSpeech();
+  } else {
+    speakText('Voice guide is on. Tap any button to hear what it does.', null);
+  }
 }
 
 function stopAutoTour() {
