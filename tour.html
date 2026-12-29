@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>StreamSync IPTV — Interactive Voice &amp; Button Tour</title>
+  <style>
+    :root {
+      --bg:#070A10; --panel:#0F172A; --card:#131C2E; --tile:#172236;
+      --border:#223047; --blue:#38BDF8; --gold:#FBBF24; --green:#34D399;
+      --purple:#A78BFA; --red:#F87171; --text:#F8FAFC; --muted:#94A3B8;
+    }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body {
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+      background:radial-gradient(circle at top center,#112038 0%,var(--bg) 52%);
+      color:var(--text);
+      padding-bottom:110px;
+    }
+    /* Sticky Top Toolbar */
+    .topbar {
+      position:sticky; top:0; z-index:40;
+      background:rgba(7,10,16,0.92);
+      backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--border);
+      padding:10px 14px;
+    }
+    .topbar-inner { max-width:980px; margin:0 auto; display:flex; flex-direction:column; gap:9px; }
+    .top-row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:8px; }
+    .brand-pill { background:var(--blue); color:#04111E; font-weight:900; font-size:12.5px; padding:4px 10px; border-radius:999px; }
+    .brand-title { font-weight:800; font-size:14px; color:#fff; }
+    .controls { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+    .ctl-btn {
+      border:1px solid var(--border); background:#141E30; color:#fff;
+      border-radius:999px; padding:6px 12px; font-size:12px; font-weight:800;
+      cursor:pointer; display:inline-flex; align-items:center; gap:5px;
+      transition:all 0.15s;
+    }
+    .ctl-btn.on { background:rgba(52,211,153,0.18); border-color:var(--green); color:var(--green); }
+    .ctl-btn.playing { background:var(--gold); border-color:var(--gold); color:#140E02; }
+    .ctl-btn:active { transform:scale(0.96); }
+
+    .search-progress { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .search-wrap { position:relative; flex:1; min-width:200px; }
+    .search-wrap input {
+      width:100%; background:#0B1220; color:#fff; border:1px solid var(--border);
+      border-radius:10px; padding:8px 12px 8px 34px; font-size:13px; outline:none;
+    }
+    .search-wrap input:focus { border-color:var(--blue); }
+    .search-icon { position:absolute; left:11px; top:50%; transform:translateY(-50%); font-size:13px; color:var(--muted); pointer-events:none; }
+    .search-results {
+      position:absolute; top:40px; left:0; right:0; z-index:60;
+      background:#0F172A; border:1.5px solid var(--blue); border-radius:12px;
+      max-height:260px; overflow-y:auto; display:none; box-shadow:0 16px 40px rgba(0,0,0,0.7);
+    }
+    .search-item {
+      padding:10px 12px; border-bottom:1px solid #1E293B; cursor:pointer;
+      display:flex; justify-content:space-between; align-items:center; gap:8px;
+    }
+    .search-item:last-child { border-bottom:none; }
+    .search-item:hover { background:#18263E; }
+    .search-item strong { font-size:13px; color:#fff; display:block; }
+    .search-item small { font-size:11px; color:var(--muted); }
+    .search-item .scr-tag { font-size:10px; font-weight:800; color:var(--blue); background:rgba(56,189,248,0.14); padding:2px 8px; border-radius:999px; white-space:nowrap; }
+
+    .prog-box { display:flex; align-items:center; gap:8px; font-size:11.5px; font-weight:700; color:var(--muted); }
+    .prog-track { width:84px; height:7px; background:#1E293B; border-radius:999px; overflow:hidden; }
+    .prog-fill { height:100%; width:0%; background:linear-gradient(90deg,var(--blue),var(--green)); transition:width 0.25s; }
+
+    /* Screen Tabs */
+    .tabs-bar {
+      max-width:980px; margin:12px auto 0; padding:0 14px;
+      display:flex; gap:7px; overflow-x:auto; scrollbar-width:none;
+    }
+    .tabs-bar::-webkit-scrollbar { display:none; }
+    .tab-btn {
+      flex:0 0 auto; border:1px solid var(--border); background:#111928; color:#CBD5E1;
+      border-radius:11px; padding:8px 13px; font-size:12.5px; font-weight:800;
+      cursor:pointer; transition:all 0.15s; white-space:nowrap;
+    }
+    .tab-btn.active { background:var(--blue); color:#04111E; border-color:#fff; }
+
+    /* Main Interactive TV Stage */
+    .main { max-width:980px; margin:14px auto 0; padding:0 14px; }
+    .hint-strip {
+      background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.3);
+      border-radius:12px; padding:10px 14px; margin-bottom:14px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      font-size:12.5px; color:#E2E8F0;
+    }
+    .hint-strip strong { color:var(--blue); }
+
+    .tv-frame {
+      background:linear-gradient(155deg,#101B2E,#090D15);
+      border:2px solid #253652; border-radius:20px;
+      padding:16px; box-shadow:0 20px 60px rgba(0,0,0,0.55);
+    }
+    .tv-section-label {
+      font-size:10px; font-weight:900; letter-spacing:0.8px; text-transform:uppercase;
+      color:var(--muted); margin:12px 0 7px;
+    }
+    .tv-section-label:first-child { margin-top:0; }
+
+    .pill-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:9px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:9px; }
+
+    /* Interactive Tappable StreamSync Button / Tile */
+    .spot {
+      position:relative;
+      border:1.5px solid #2A3C58;
+      background:var(--tile);
+      color:#fff;
+      border-radius:12px;
+      padding:10px 13px;
+      font-size:13px;
+      font-weight:800;
+      cursor:pointer;
+      text-align:left;
+      transition:transform 0.12s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
+      display:inline-flex; align-items:center; gap:7px;
+    }
+    .spot:hover { border-color:var(--blue); transform:translateY(-1px); }
+    .spot.active {
+      background:var(--blue) !important; color:#04111E !important;
+      border-color:#fff !important;
+      box-shadow:0 0 0 3px rgba(56,189,248,0.45), 0 8px 24px rgba(56,189,248,0.35);
+      transform:scale(1.02);
+    }
+    .spot.active .sub, .spot.active .tag { color:#0B172A !important; }
+    .spot.visited::after {
+      content:"✓"; position:absolute; top:-6px; right:-6px;
+      width:18px; height:18px; border-radius:999px;
+      background:var(--green); color:#04111E; font-size:11px; font-weight:900;
+      display:flex; align-items:center; justify-content:center;
+      border:2px solid #090D15;
+    }
+    .spot.gold { color:var(--gold); }
+    .spot.green { color:var(--green); }
+    .spot.blue { color:var(--blue); }
+    .spot.red { color:var(--red); }
+    .spot.purple { color:var(--purple); }
+    .spot.white-cta { background:#fff; color:#04111E; border-color:#fff; }
+
+    .tile-spot {
+      display:flex; flex-direction:column; align-items:stretch; gap:4px;
+      width:100%; padding:11px 12px;
+    }
+    .tile-top { display:flex; justify-content:space-between; align-items:center; width:100%; }
+    .tile-top .ico { font-size:17px; }
+    .tile-top .tag { font-size:9.5px; font-weight:900; letter-spacing:0.4px; }
+    .tile-spot .name { font-size:13px; font-weight:800; }
+    .tile-spot .sub { font-size:11px; font-weight:500; color:var(--muted); line-height:1.35; }
+
+    /* Mock Hero Split inside TV Frame */
+    .hub-hero {
+      display:grid; grid-template-columns:1.35fr 1fr; gap:14px; margin-top:10px;
+      background:#0C1322; border:1px solid #1E2D45; border-radius:14px; padding:14px;
+    }
+    @media (max-width:680px) { .hub-hero { grid-template-columns:1fr; } }
+    .pip-box {
+      background:linear-gradient(135deg,#1A3556,#0B1424);
+      border:1.5px solid var(--blue); border-radius:12px; padding:14px;
+      display:flex; flex-direction:column; justify-content:space-between; min-height:110px;
+    }
+    .timeline-bar {
+      width:100%; height:14px; border-radius:999px; background:#1E293B;
+      border:1.5px solid #334155; overflow:hidden; cursor:pointer; padding:0;
+    }
+    .timeline-fill { width:84%; height:100%; background:linear-gradient(90deg,var(--blue),var(--gold)); }
+
+    /* Popup Explanation Sheet (Bottom Drawer on Phone, Centered Floating Card on Desktop) */
+    .sheet-backdrop {
+      position:fixed; inset:0; z-index:80;
+      background:rgba(4,7,14,0.68);
+      display:none; align-items:flex-end; justify-content:center;
+      padding:14px;
+    }
+    .sheet-backdrop.open { display:flex; }
+    @media (min-width:740px) { .sheet-backdrop { align-items:center; } }
+    .sheet {
+      width:100%; max-width:540px;
+      background:#0F172A; border:2px solid var(--blue); border-radius:20px;
+      padding:20px; box-shadow:0 24px 70px rgba(0,0,0,0.8);
+      animation:popUp 0.18s ease-out;
+    }
+    @keyframes popUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+    .sheet-hdr { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+    .sheet-badge {
+      display:inline-block; font-size:10px; font-weight:900; letter-spacing:0.5px;
+      background:rgba(56,189,248,0.16); color:var(--blue); padding:3px 9px; border-radius:999px; margin-bottom:6px;
+    }
+    .sheet-title { margin:0; font-size:20px; font-weight:900; color:#fff; }
+    .sheet-close {
+      background:#1E293B; color:#fff; border:1px solid #334155; border-radius:999px;
+      width:34px; height:34px; font-size:16px; font-weight:800; cursor:pointer; flex-shrink:0;
+    }
+    .sheet-desc { margin:12px 0; font-size:14.5px; line-height:1.58; color:#E2E8F0; }
+    .sheet-meta {
+      background:#0A101D; border:1px solid #1E293B; border-radius:12px;
+      padding:11px 13px; margin-bottom:10px; font-size:12.5px; line-height:1.5; color:#CBD5E1;
+    }
+    .sheet-meta strong { color:var(--gold); }
+    .sheet-tip {
+      background:rgba(52,211,153,0.1); border-left:3px solid var(--green);
+      border-radius:8px; padding:9px 12px; font-size:12.5px; color:#D1FAE5; margin-bottom:14px; line-height:1.45;
+    }
+    .sheet-link {
+      display:inline-block; margin-bottom:12px; text-decoration:none;
+      background:rgba(56,189,248,0.15); border:1px solid var(--blue); color:var(--blue);
+      font-size:12.5px; font-weight:800; padding:7px 12px; border-radius:10px;
+    }
+    .sheet-actions { display:flex; gap:8px; justify-content:space-between; flex-wrap:wrap; }
+    .act-btn {
+      flex:1; min-width:92px; padding:11px 12px; border-radius:11px;
+      border:1px solid #334155; background:#172236; color:#fff;
+      font-size:13px; font-weight:800; cursor:pointer;
+    }
+    .act-btn.primary { background:var(--blue); color:#04111E; border-color:var(--blue); }
+    .act-btn.speak { background:rgba(52,211,153,0.16); color:var(--green); border-color:var(--green); }
+    .speaking-dot {
+      display:none; font-size:11px; font-weight:800; color:var(--green); margin-top:6px;
+    }
+    .speaking-dot.on { display:block; }
+
+    .footer { text-align:center; margin-top:26px; font-size:12px; color:var(--muted); padding:0 14px; }
+    .footer a { color:var(--blue); text-decoration:none; font-weight:700; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="top-row">
+      <div class="brand">
+        <span class="brand-pill">StreamSync</span>
+        <span class="brand-title">Interactive Button &amp; Voice Tour</span>
+      </div>
+      <div class="controls">
+        <button id="voiceToggle" class="ctl-btn on" onclick="toggleVoice()">🔊 Voice: ON</button>
+        <button id="autoTourBtn" class="ctl-btn" onclick="toggleAutoTour()">▶ Auto-Tour</button>
+        <a class="ctl-btn" style="text-decoration:none" href="https://streamsynciptv.github.io/guide.html">📖 Manual</a>
+      </div>
+    </div>
+    <div class="search-progress">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="search" placeholder="Search any button or feature (e.g. lights, replay, curfew, backup)..." oninput="onSearch(this.value)" onfocus="onSearch(this.value)" />
+        <div id="searchResults" class="search-results"></div>
+      </div>
+      <div class="prog-box">
+        <span id="progText">0 / 0 explored</span>
+        <div class="prog-track"><div id="progFill" class="prog-fill"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tabsBar" class="tabs-bar"></div>
+
+<div class="main">
+  <div class="hint-strip">
+    <div><strong>Tap any button or tile below</strong> to hear &amp; see what it does — or tap <strong>▶ Auto-Tour</strong> for a hands-free spoken walkthrough of this screen!</div>
+    <span id="screenCountBadge" style="color:#34D399;font-weight:800;font-size:12px"></span>
+  </div>
+
+  <div id="tvStage" class="tv-frame"></div>
+
+  <div class="footer">
+    StreamSync IPTV v6.5 • <a href="https://streamsynciptv.github.io/guide.html">Full Guide &amp; Video</a> • <a href="https://streamsynciptv.github.io/panel/">Web Management Panel</a> • <a href="https://streamsynciptv.github.io/home-assistant.html">Home Assistant</a> • <a href="https://streamsynciptv.github.io/google-drive-dvr.html">Cloud DVR</a>
+  </div>
+</div>
+
+<!-- Popup Explanation Sheet -->
+<div id="sheetBackdrop" class="sheet-backdrop" onclick="if(event.target===this) closeSheet()">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-hdr">
+      <div>
+        <div id="shBadge" class="sheet-badge">HOME HUB</div>
+        <h3 id="shTitle" class="sheet-title">Button Name</h3>
+        <div id="speakingIndicator" class="speaking-dot">🔊 Speaking explanation...</div>
+      </div>
+      <button class="sheet-close" onclick="closeSheet()" aria-label="Close">✕</button>
+    </div>
+    <p id="shDesc" class="sheet-desc"></p>
+    <div id="shRemote" class="sheet-meta"></div>
+    <div id="shTip" class="sheet-tip"></div>
+    <a id="shLink" class="sheet-link" href="#" target="_blank" rel="noopener" style="display:none"></a>
+    <div class="sheet-actions">
+      <button class="act-btn" onclick="stepItem(-1)">◀ Prev</button>
+      <button class="act-btn speak" onclick="speakCurrent()">🔊 Speak</button>
+      <button class="act-btn primary" onclick="stepItem(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SCREENS = [
+  {
+    id: 'hub',
+    tab: '🏠 Home Hub',
+    items: [
+      { id:'hub_profiles', label:'👤 Profiles: Kids', cls:'gold', zone:'top',
+        title:'Smart Household Profiles',
+        desc:'Switch between separate family profiles — each with its own Favorites, Watch History, My List, and optional Kids Parental PIN or big-tile Simple TV Mode.',
+        remote:'Home Hub → Top Bar (auto-appears once you create 2+ profiles; single-user TVs find Switch Profile inside Control Center).',
+        tip:'Great for creating a clean Kids profile with an automatic bedtime curfew or a Simple TV profile for grandparents!' },
+      { id:'hub_input', label:'🔌 TV Input', cls:'green', zone:'top',
+        title:'TV Input & HDMI Switcher',
+        desc:'Switch your television directly to HDMI 1, HDMI 2, Antenna, or AV without hunting for your TV manufacturer remote. On external streaming boxes (like onn. or Fire TV), it also lists your linked Home Assistant TV or AV Receiver inputs!',
+        remote:'Home Hub → Top Bar → 🔌 TV Input.',
+        tip:'Built-in Google TVs (TCL, Sony, Hisense) show live CONNECTED badges next to active HDMI ports.' },
+      { id:'hub_cc', label:'⚡ Control Center', cls:'blue', zone:'top',
+        title:'Quick Control Center Drawer',
+        desc:'Slides open an Apple TV-style side panel with 1-click tiles for Home Assistant, Send to TV, Hub Themes, Travel Mode, Profiles, Sleep Timer, TV Tune-Up, Security Cameras, Help Tour, and Android TV hardware settings.',
+        remote:'Home Hub → Top Bar → ⚡ Control Center (press Back anytime to close).',
+        tip:'Check the ⚡ Control Center tab above to explore every single tile inside!' },
+      { id:'hub_adv', label:'⚙ Advanced Options', cls:'', zone:'top',
+        title:'Advanced App Options',
+        desc:'Opens the full 8-category settings suite for Playlists, EPG Sources, DVR Storage, Sports & Whole-Home, Parental Controls, Remote Button Remapping, Home Takeover, and Account Updates.',
+        remote:'Home Hub → Top Bar → ⚙ Advanced Options (or press Menu on your remote).',
+        tip:'Everyday quick toggles live in Control Center; deep one-time settings live here.' },
+      { id:'hub_tvhome', label:'🏠 TV Home', cls:'blue', zone:'top',
+        title:'Return to Original TV Home',
+        desc:'Cleanly escapes back to your stock Google TV / Android TV home screen whenever TV Home Takeover Mode is enabled.',
+        remote:'Home Hub → Top-Right → 🏠 TV Home (or press the Home button twice from the Home Hub).',
+        tip:'StreamSync automatically re-arms Home Takeover the next time you open the app.' },
+
+      { id:'hub_watch', label:'▶ Watch Full Screen', cls:'white-cta', zone:'hero',
+        title:'Watch Full Screen Live TV',
+        desc:'Instantly expands the currently playing Live TV preview into full-screen playback with zero re-buffering.',
+        remote:'Press OK on ▶ Watch Full Screen — or simply press Back from the Home Hub anytime!',
+        tip:'Because StreamSync keeps your live stream warm in the PiP preview, returning to full screen is instantaneous.' },
+      { id:'hub_pip', label:'📺 Live Preview PiP Frame', cls:'blue', zone:'pip',
+        title:'Live TV Picture-in-Picture Preview',
+        desc:'Shows your active Live TV channel right on your Home Hub while you browse apps or check menus. Click it to jump straight back to full screen.',
+        remote:'Arrow Right from ▶ Watch Full Screen or Down from 🏠 TV Home.',
+        tip:'If you leave the Home Hub idle, Idle Auto-Return can automatically expand Live TV or launch the OLED Ambient Dashboard.' },
+
+      { id:'hub_guide', label:'📺 Guide', cls:'', zone:'nav',
+        title:'Unified Multi-Playlist Live Guide',
+        desc:'Opens the full EPG grid combining channels and Favorites from all of your playlists in one fast guide, with category filtering and duplicate HD/4K collapsing.',
+        remote:'Default starting button on Home Hub — just press OK!',
+        tip:'Hold OK on any channel in the Guide to favorite, assign custom EPG, hide, or check backup feeds.' },
+      { id:'hub_sports', label:'🏆 Sports', cls:'', zone:'nav',
+        title:'Sports Hub 2.0',
+        desc:'Automatically loads today’s NFL, NBA, MLB, NHL, College, and Soccer games in your TV’s local timezone and matches each live game straight to your IPTV channels in 1 click.',
+        remote:'Home Hub → 🏆 Sports.',
+        tip:'Follow your favorite teams to get live score pop-ups and 15-minute kickoff reminders while watching other channels!' },
+      { id:'hub_movies', label:'🎬 Movies', cls:'', zone:'nav',
+        title:'Movies Library & Recommendations',
+        desc:'Browse your provider’s VOD movie catalog with Netflix-style Recommended For You shelves, cloud-synced Watched badges, 1–5 Star ratings, Trailers, and Offline Downloads.',
+        remote:'Home Hub → 🎬 Movies.',
+        tip:'Rate movies 4 or 5 stars to train your personalized recommendations — synced across all your TVs!' },
+      { id:'hub_shows', label:'🍿 Shows', cls:'', zone:'nav',
+        title:'TV Series & Auto-Next Episode',
+        desc:'Track seasons and episodes with cloud resume progress, watched checkmarks, 1–5 Star ratings, and automatic 10-second Next Episode binge prompts.',
+        remote:'Home Hub → 🍿 Shows.',
+        tip:'When Sleep Timer is set to "End of Show", playback stops cleanly at the end of your current episode.' },
+      { id:'hub_dvr', label:'⏺ DVR', cls:'', zone:'nav',
+        title:'DVR Recordings & Cloud Library',
+        desc:'Watch completed or in-progress recordings stored on your TV, USB drive, home NAS/SMB share, or Google Drive Cloud DVR.',
+        remote:'Home Hub → ⏺ DVR.',
+        tip:'Recorded sports games include clickable ⚡ Key Play jump markers and a 1-click +3:00 commercial skip!' },
+      { id:'hub_search', label:'🔍 Search', cls:'', zone:'nav',
+        title:'Global Multi-Playlist Search',
+        desc:'Search across Live TV channels from ALL your playlists (with clear playlist badges), plus Movies, TV Shows, and EPG programs from one screen.',
+        remote:'Home Hub → 🔍 Search.',
+        tip:'Each search result shows which playlist it belongs to so you can pick your best feed immediately.' },
+
+      { id:'hub_apps', label:'★ Favorite Apps Carousel (YouTube, Netflix, Plex...)', cls:'gold', zone:'apps',
+        title:'Favorite Apps & All TV Apps',
+        desc:'Launch any installed Android TV or sideloaded app directly from StreamSync. Scroll Down once more to see All Installed Apps.',
+        remote:'Press ▼ Down from the StreamSync row. Hold OK on any app card to Pin, Move ◀ ▶, view App Info, or Uninstall.',
+        tip:'With TV Home Takeover ON, this replaces your cluttered stock TV launcher completely!' }
+    ]
+  },
+  {
+    id: 'cc',
+    tab: '⚡ Control Center',
+    items: [
+      { id:'cc_ha', icon:'🏡', title:'Home Assistant', tag:'LINKED', cls:'green', group:'smart',
+        desc:'Control your Home Assistant lights, scenes, switches, fans, blinds, locks, and thermostat right from your TV remote — plus automatic Cinema Lighting that dims lights when a movie starts, raises them on pause, and restores them on stop!',
+        remote:'Home Hub → ⚡ Control Center → 🏡 Home Assistant (also available mid-movie inside ⚙ Player Tools!).',
+        tip:'Built-in Nighttime Only (6 PM–5 AM) and Travel Mode protection ensure hotel movies never dim your lights back home.',
+        link:{ text:'🏡 Open Home Assistant 3-Step Setup Guide ↗', url:'https://streamsynciptv.github.io/home-assistant.html' } },
+      { id:'cc_send', icon:'📲', title:'Send to TV', tag:'PHONE QR', cls:'blue', group:'smart',
+        desc:'Scan a QR code with your phone to turn your phone into a touch remote, search channels/movies with your phone keyboard, launch channels on the TV, or let everyone on the couch nominate picks for Movie Night!',
+        remote:'Home Hub → ⚡ Control Center → 📲 Send to TV.',
+        tip:'Works completely over local Wi-Fi — no extra phone app install required!' },
+      { id:'cc_theme', icon:'🎨', title:'Hub Theme', tag:'POSTER GLOW', cls:'purple', group:'smart',
+        desc:'Customize your Home Hub accent glow, choose curated themes (Pure OLED Black, Cinema Amber, Midnight Ocean), upload a custom photo wallpaper from your phone via QR, or run the 4-pattern TV Display Calibration Check.',
+        remote:'Home Hub → ⚡ Control Center → 🎨 Hub Theme.',
+        tip:'Adaptive Poster Glow subtly tints your Movies & Shows screens to match the currently focused movie poster!' },
+      { id:'cc_travel', icon:'✈️', title:'Travel Mode', tag:'HOTEL READY', cls:'gold', group:'smart',
+        desc:'Packing your Firestick or onn. box for a hotel or Airbnb? Travel Mode skips unreachable home NAS/camera/Home Assistant probes on startup, pins your Offline VOD Downloads front and center, and includes a built-in Hotel Wi-Fi Captive Portal browser with a D-Pad mouse cursor!',
+        remote:'Home Hub → ⚡ Control Center → ✈️ Travel Mode.',
+        tip:'Remember to turn Travel Mode OFF when you get back home to re-enable Home Assistant Cinema Lights and LAN Relay.' },
+      { id:'cc_profile', icon:'👤', title:'Switch Profile', tag:'MAIN / KIDS', cls:'gold', group:'smart',
+        desc:'Create or switch between Household Profiles, turn on Kids Mode with daily bedtime curfews, or activate big-tile Simple TV Mode designed for seniors and non-tech relatives.',
+        remote:'Home Hub → ⚡ Control Center → 👤 Switch Profile.',
+        tip:'Once you add a second profile, a quick Profiles pill automatically appears right on the top bar!' },
+      { id:'cc_tuneup', icon:'🧹', title:'TV Tune-Up', tag:'SPEED CHECK', cls:'green', group:'smart',
+        desc:'1-click maintenance tool that clears bloated image/player caches, checks whether a VPN is active, measures DNS & stream latency, and recommends the ideal buffer size for smooth playback.',
+        remote:'Home Hub → ⚡ Control Center → 🧹 TV Tune-Up.',
+        tip:'Run this anytime a budget TV stick starts feeling sluggish or buffering.' },
+      { id:'cc_sleep', icon:'🌙', title:'Sleep Timer', tag:'15m / 30m / END', cls:'green', group:'smart',
+        desc:'Cycles between OFF, 15m, 30m, 45m, 60m, 90m, and "End of Show" so StreamSync automatically stops playback after you fall asleep.',
+        remote:'Click 🌙 Sleep Timer repeatedly inside Control Center or Player Tools to pick your timer.',
+        tip:'Shows a gentle 1-minute warning before stopping so you can extend if you’re still awake!' },
+      { id:'cc_help', icon:'📖', title:'Help & Tour', tag:'GUIDE + VIDEO', cls:'blue', group:'smart',
+        desc:'Opens the built-in TV Remote Cheat Sheet, lets you stream the 1080p Feature Tour video right inside StreamSync’s player, and shows the QR code for this interactive guide.',
+        remote:'Home Hub → ⚡ Control Center → 📖 Help & Tour (also under Advanced Options → Account).',
+        tip:'Great for teaching guests or family members how the remote buttons work in 30 seconds!' },
+      { id:'cc_cams', icon:'🚪', title:'Security Cams', tag:'AUTO-PIP', cls:'blue', group:'smart',
+        desc:'Connect RTSP doorbell or driveway security cameras so a crisp 10-second live PiP window pops up automatically in the corner over Live TV whenever motion or a doorbell webhook fires!',
+        remote:'Home Hub → ⚡ Control Center → 🚪 Security Cams (or map a remote key to preview instantly).',
+        tip:'Works with Home Assistant webhooks, Frigate, Scrypted, or direct RTSP camera URLs.' },
+      { id:'cc_offline', icon:'📥', title:'Offline VOD', tag:'DOWNLOADS', cls:'gold', group:'smart',
+        desc:'Browse and play movies or episodes you downloaded to local TV storage for zero-buffering offline viewing on trips or weak Wi-Fi.',
+        remote:'Home Hub → ⚡ Control Center → 📥 Offline VOD.',
+        tip:'Download any movie from its Movie Details page before packing your streaming box!' },
+      { id:'cc_gemini', icon:'✨', title:'Gemini & Play Store', tag:'TV SYSTEM', cls:'purple', group:'sys',
+        desc:'Quick shortcuts to launch Google TV’s Gemini / Voice Assistant or jump straight into the Google Play Store (or Amazon Appstore on Fire TV) without leaving StreamSync.',
+        remote:'Home Hub → ⚡ Control Center → TV System & Hardware section.',
+        tip:'Helpful when using TV Home Takeover Mode so you never need to exit to the stock launcher.' },
+      { id:'cc_sys', icon:'📶', title:'Wi-Fi, Bluetooth & TV Settings', tag:'HARDWARE', cls:'blue', group:'sys',
+        desc:'1-click jumps directly into your TV’s Wi-Fi networks, Bluetooth headphones/remote pairing, and Android TV Settings screens.',
+        remote:'Home Hub → ⚡ Control Center → scroll to TV System & Hardware.',
+        tip:'Bluetooth is 2 clicks away when pairing late-night headphones!' }
+    ]
+  },
+  {
+    id: 'guide',
+    tab: '📺 Live Guide',
+    items: [
+      { id:'gd_fav', label:'★ Favorites', cls:'gold', zone:'top',
+        title:'Unified Multi-Playlist Favorites',
+        desc:'Filters the Guide to show all of your starred favorite channels from EVERY saved playlist together in one custom-ordered list.',
+        remote:'Live Guide → Press ▲ Up to Top Bar → ★ Favorites.',
+        tip:'You can reorder your Favorites list or bulk-select dozens of favorites at once under Advanced Options!' },
+      { id:'gd_recent', label:'🕒 Recent', cls:'blue', zone:'top',
+        title:'Recently Watched Channels',
+        desc:'Instantly shows the last channels you tuned so you can bounce back between games or news channels in 1 click.',
+        remote:'Live Guide → Top Bar → 🕒 Recent.',
+        tip:'You can also map any remote button to "Last Channel" for instant 1-tap channel flip!' },
+      { id:'gd_cat', label:'📂 Categories & Playlists', cls:'green', zone:'top',
+        title:'Categories & Multi-Playlist Switcher',
+        desc:'Opens the left sidebar showing every category plus individual Playlist Filters so you can browse All Playlists unified or inspect a single provider.',
+        remote:'Live Guide → Press ◀ Left from the channel column (or click the Category pill up top).',
+        tip:'Hide unwanted foreign or duplicate categories in Advanced Options → Guide & Channels.' },
+      { id:'gd_row', label:'📺 Channel Row  [4K]  [+3 Feeds]  [Main Playlist]', cls:'', zone:'grid',
+        title:'Channel Row & One-Row Variants',
+        desc:'Displays the highest-quality version (4K > FHD > HD > SD) of a channel in one clean row instead of cluttering the guide with 6 duplicate copies, plus a subtle playlist badge when using multiple providers.',
+        remote:'Click OK to tune full-screen. Hold OK (Long-Press) to Favorite, Assign External XMLTV EPG, Hide, or pick an alternate HD/4K/Backup feed.',
+        tip:'StreamSync automatically flags dead/failing channels with a subtle warning dot so you never waste clicks on broken links.' },
+      { id:'gd_prog', label:'📅 EPG Program Cell (Live / Past Catch-Up / Future)', cls:'blue', zone:'grid',
+        title:'Interactive EPG Timeline',
+        desc:'Shows what’s on now and up next across the timeline. Click a Live show to watch, a Past show (with Catch-Up icon) to replay it, or a Future show to Schedule a DVR Recording or Closed-App Reminder!',
+        remote:'Arrow ◀ ▶ across program cells to browse future hours and days; press OK on any program.',
+        tip:'Future reminders fire on your TV even if StreamSync is closed!' }
+    ]
+  },
+  {
+    id: 'live',
+    tab: '▶ Live TV Bar',
+    items: [
+      { id:'lv_scrub', label:'Timeline Scrubber (Rolling Timeshift Buffer)', cls:'blue', zone:'scrub',
+        title:'Live Rolling Timeshift Bar',
+        desc:'Shows how far back you can rewind live TV inside your rolling timeshift buffer. Focus the bar and press ◀ / ▶ to scrub smoothly through any play or commercial break.',
+        remote:'While watching Live TV, press OK → press ▲ Up onto the timeline bar.',
+        tip:'Turn on Live Timeshift and choose your buffer duration (15–120 mins) in Advanced Options → DVR.' },
+      { id:'lv_seek', label:'⏪ -30s / -10s  •  ⏩ +10s / +30s', cls:'', zone:'row1',
+        title:'Instant Precision Seek',
+        desc:'Jump backward 10 or 30 seconds to re-watch a play or line of dialogue, or hop forward 10 or 30 seconds through commercials.',
+        remote:'Inside the OK Player Bar (or simply press ◀ / ▶ while watching Live TV without even opening the bar!).',
+        tip:'On DVR recordings, Row 1 also adds a 1-click ⏭ +3:00 Break button to blast through full commercial breaks!' },
+      { id:'lv_pause', label:'⏸ Pause / ▶ Play', cls:'gold', zone:'row1',
+        title:'Pause & Resume Live TV',
+        desc:'Freezes live TV right where you are so you can grab a snack or answer the door without missing a second, then resumes seamlessly from that exact moment.',
+        remote:'Default highlighted button when you press OK on Live TV — press OK twice to pause instantly!',
+        tip:'On Movies & Shows, pausing automatically raises your Home Assistant Cinema Lights if configured!' },
+      { id:'lv_slowmo', label:'⏪ 0.5x Replay', cls:'gold', zone:'row1',
+        title:'Live Sports Slow-Mo Instant Replay',
+        desc:'Jumps back 10 seconds inside your live timeshift buffer and automatically plays the play back in crisp 0.5x slow motion — tap once more (▶ Back to Live) to snap straight back to live speed!',
+        remote:'Live TV → OK → ⏪ 0.5x Replay (or map a dedicated button on your remote!).',
+        tip:'Incredible for reviewing close touchdowns, fouls, and goals without touching the scrubber.' },
+      { id:'lv_live', label:'⇥ Live', cls:'red', zone:'row1',
+        title:'Snap to Live Edge',
+        desc:'Immediately catches up from paused or rewound timeshift playback right back to the real-time live broadcast at 1.0x speed.',
+        remote:'Live TV → OK → ⇥ Live.',
+        tip:'Always turns bright red when you are watching behind live so you know at a glance.' },
+      { id:'lv_feed', label:'🔄 Switch Feed (+3)', cls:'gold', zone:'row2',
+        title:'Universal Feed & Cross-Playlist Switcher',
+        desc:'Instantly swap between HD/FHD/4K variants AND matching channels on your Backup Playlists if a channel buffers, shows an off-air slate, or drops out mid-game!',
+        remote:'Live TV → OK → Row 2 → 🔄 Switch Feed.',
+        tip:'If a stream completely fails twice, StreamSync can also fail over silently to your backup feed automatically.' },
+      { id:'lv_cc', label:'💬 CC / Audio', cls:'', zone:'row2',
+        title:'Closed Captions & Audio Tracks',
+        desc:'Toggle embedded closed captions/subtitles or pick alternate language/audio tracks. On Movies & Shows, an extra 💬 OpenSubtitles button lets you download matched subtitles automatically.',
+        remote:'Live TV → OK → Row 2 → 💬 CC / Audio.',
+        tip:'Your caption choice stays remembered cleanly across playback.' },
+      { id:'lv_bounce', label:'⏱ Bounce', cls:'', zone:'row2',
+        title:'Commercial Bounce (Auto-Return Timer)',
+        desc:'Start a quiet countdown timer (1:30, 2:00, 2:30, or 3:00) when commercials begin, then freely surf other channels — StreamSync automatically bounces you right back to your game or show when the timer hits zero!',
+        remote:'Live TV → OK → Row 2 → ⏱ Bounce (click to cycle timer lengths).',
+        tip:'Never miss kickoff or the start of the 4th quarter while channel surfing during ads!' },
+      { id:'lv_rec', label:'● Record', cls:'red', zone:'row2',
+        title:'1-Click Instant DVR Recording',
+        desc:'Starts (or stops) recording the current live channel immediately to your TV, USB drive, NAS, or auto-uploads to Google Drive Cloud DVR when finished.',
+        remote:'Live TV → OK → Row 2 → ● Record.',
+        tip:'While recording sports, StreamSync quietly logs score changes as ⚡ Key Play markers!' },
+      { id:'lv_more', label:'⚙ More Tools ▸', cls:'blue', zone:'row2',
+        title:'Slide-Over Player Tools Drawer',
+        desc:'Opens the clean right-side panel holding Audio Sync, Channel Volume Boost, Night Dialogue Mode, Auto Frame Rate, Stream Stats, Follow Me, Smart Home Lights, Sleep Timer, Multiview, and VLC/MX Player.',
+        remote:'Live TV → OK → Row 2 → ⚙ More Tools ▸.',
+        tip:'Tap the ⚙ Player Tools tab at the top of this tour to inspect every tile inside!' },
+      { id:'lv_mini', label:'▲ / ▼ Live TV Mini-Guide', cls:'green', zone:'extra',
+        title:'Instant Mini-Guide Overlay',
+        desc:'Press Up or Down anytime during full-screen Live TV to peek at what’s on other channels without leaving your show! Press Left/Right or Up/Down to browse, OK to tune, or Hold OK to favorite.',
+        remote:'Full-Screen Live TV → Press ▲ Up or ▼ Down.',
+        tip:'Always opens right on the channel you’re currently watching — even non-favorite channels!' }
+    ]
+  },
+  {
+    id: 'tools',
+    tab: '⚙ Player Tools',
+    items: [
+      { id:'pt_sync', icon:'🔊', title:'Audio Sync', tag:'±5000ms', cls:'gold', group:'av',
+        desc:'Fixes lip-sync delay on Bluetooth soundbars or off-sync IPTV streams in 50ms steps — and lets you save a global default offset for your TV setup.',
+        remote:'Live TV / Movie → OK → ⚙ More Tools → 🔊 Audio Sync.',
+        tip:'If voices arrive slightly late over Bluetooth headphones, nudge it toward negative ms!' },
+      { id:'pt_vol', icon:'🎚', title:'Channel Vol', tag:'+0 dB', cls:'blue', group:'av',
+        desc:'Boosts quiet channels or trims overly loud news channels from -6 dB to +12 dB and remembers your exact offset per channel automatically!',
+        remote:'Live TV → OK → ⚙ More Tools → 🎚 Channel Vol (click to cycle dB).',
+        tip:'No more scrambling for the volume remote when switching from a quiet movie channel to loud sports.' },
+      { id:'pt_night', icon:'🌙', title:'Night Audio', tag:'DIALOGUE BOOST', cls:'green', group:'av',
+        desc:'Applies Android’s native LoudnessEnhancer / dynamic compression to boost crisp voices while taming loud explosions and commercials during late-night viewing.',
+        remote:'Live TV → OK → ⚙ More Tools → 🌙 Night Audio.',
+        tip:'Pair with Per-Channel Volume Memory for effortless midnight watching.' },
+      { id:'pt_afr', icon:'🎬', title:'Auto Frame Rate', tag:'24/30/60Hz', cls:'blue', group:'av',
+        desc:'Automatically matches your TV display refresh rate to the stream’s native FPS (e.g., 24Hz cinema movies or 60Hz sports) to eliminate motion judder.',
+        remote:'Live TV / Movie → OK → ⚙ More Tools → 🎬 Auto Frame Rate.',
+        tip:'Displays the live detected stream Hz right on the tile when enabled!' },
+      { id:'pt_stats', icon:'📊', title:'Stream Stats', tag:'DIAGNOSTICS', cls:'', group:'av',
+        desc:'Toggles a crisp nerd-stats overlay showing real-time resolution (4K/1080p), FPS, video/audio codec (HEVC/H.264/AC-3), bitrate, and dropped frames.',
+        remote:'Live TV / Movie → OK → ⚙ More Tools → 📊 Stream Stats.',
+        tip:'Great for comparing two playlists side-by-side to see which one delivers true 60fps 1080p/4K!' },
+      { id:'pt_restart', icon:'↺', title:'Restart Buffer', tag:'TIMESHIFT', cls:'gold', group:'av',
+        desc:'Jumps back to the very beginning of your current rolling Live TV timeshift buffer (or restarts a Movie/Episode from 0:00).',
+        remote:'Player → OK → ⚙ More Tools → ↺ Restart Buffer.',
+        tip:'Handy if you walked in 15 minutes after the channel started buffering.' },
+      { id:'pt_follow', icon:'🚶', title:'Follow Me', tag:'HANDOFF TV', cls:'green', group:'ext',
+        desc:'Walking from the living room to the bedroom? Click Follow Me to pause this TV and instantly send your exact channel, timeshift position, or movie timestamp to any other StreamSync TV in your house!',
+        remote:'Player → OK → ⚙ More Tools → 🚶 Follow Me.',
+        tip:'Powered by your Supabase account — the other TV pops up a 1-click "Resume from Living Room" banner!' },
+      { id:'pt_ha', icon:'🏡', title:'Smart Home', tag:'LIGHTS', cls:'green', group:'ext',
+        desc:'Opens your Home Assistant devices & scenes directly on top of Live TV or Movies so you can dim a lamp, trigger Movie Night, or check a lock without leaving your show.',
+        remote:'Player → OK → ⚙ More Tools → 🏡 Smart Home.',
+        tip:'Also triggers automatically when Movies start, pause, and stop!' },
+      { id:'pt_sleep', icon:'🌙', title:'Sleep Timer', tag:'BEDTIME', cls:'green', group:'ext',
+        desc:'Set or cycle a bedtime sleep timer (15m–90m or End of Show) right from inside the player without backing out to menus.',
+        remote:'Player → OK → ⚙ More Tools → 🌙 Sleep Timer.',
+        tip:'Works on Live TV, Movies, Shows, and DVR Recordings.' },
+      { id:'pt_multi', icon:'⊞', title:'Multiview', tag:'2-SCREEN', cls:'blue', group:'ext',
+        desc:'Jump straight from your active live game into 2-screen Side-by-Side Split or Corner PiP Multiview to watch two channels simultaneously!',
+        remote:'Live TV → OK → ⚙ More Tools → ⊞ Multiview.',
+        tip:'Press OK inside Multiview to swap audio focus, swap screens, or move the PiP corner!' },
+      { id:'pt_ext', icon:'↗', title:'External Player', tag:'VLC / MX', cls:'', group:'ext',
+        desc:'Hands off the raw stream URL to an external Android player like VLC or MX Player if a rare provider sends an unusual codec or malformed MPEG-TS stream.',
+        remote:'Player → OK → ⚙ More Tools → ↗ External Player.',
+        tip:'Keep VLC installed from the Play Store as an ultra-reliable backup engine.' }
+    ]
+  },
+  {
+    id: 'sports',
+    tab: '🏆 Sports & Multiview',
+    items: [
+      { id:'sp_leagues', label:'🏈 NFL  •  🏀 NBA  •  ⚾ MLB  •  🏒 NHL  •  🎓 NCAA  •  ⚽ Soccer', cls:'gold', zone:'top',
+        title:'Instant League Filtering (All Sports Loaded)',
+        desc:'Sports Hub loads ALL of today’s live and upcoming games automatically in your TV’s local timezone, with your cursor starting right on NFL for 1-click filtering.',
+        remote:'Home Hub → 🏆 Sports → Press OK on any league pill or scroll ▼ Down through all today’s games.',
+        tip:'Game times automatically convert to your TV’s local timezone — never stuck on Eastern Time!' },
+      { id:'sp_match', label:'🏟 Live Game Card → 1-Click Channel Match', cls:'green', zone:'grid',
+        title:'1-Click Auto-Matched IPTV Channels',
+        desc:'Clicking any game card immediately matches the broadcast network (ESPN, FOX, CBS, NBC, TNT, RSNs) across ALL of your playlists and shows every matching feed with playlist badges!',
+        remote:'Sports Hub → Highlight any game → press OK once to view & tune matched channels.',
+        tip:'Powered by an ultra-fast inverted token index so even 30,000-channel multi-playlist setups match instantaneously!' },
+      { id:'sp_follow', label:'★ Follow Teams & Kickoff Alerts', cls:'blue', zone:'grid',
+        title:'Live Score Pop-Ups & 15-Min Kickoff Alerts',
+        desc:'Follow your favorite teams to see subtle floating score tickers while watching another channel and receive 15-minute kickoff reminders before games begin.',
+        remote:'Sports Hub → ★ Manage Followed Teams.',
+        tip:'Toggle 🙈 Spoiler-Free Mode in Advanced Options → Sports & Whole-Home to hide all scores until you watch your DVR recording!' },
+      { id:'sp_multi', label:'⊞ 2-Screen Split & Corner PiP Multiview', cls:'purple', zone:'grid',
+        title:'2-Screen Live Multiview',
+        desc:'Watch two live games side-by-side or with one floating in any corner PiP window, complete with instant audio switching and channel zapping per screen.',
+        remote:'Live TV → ⚙ More Tools → ⊞ Multiview (or map a remote button directly to Multiview).',
+        tip:'Press OK in Multiview to access the top toolbar for Swap Screens, PiP Corner, and Layout Toggle.' }
+    ]
+  },
+  {
+    id: 'vod',
+    tab: '🎬 Movies, Shows & DVR',
+    items: [
+      { id:'vd_recs', label:'⭐ Recommended For You (Netflix-Style Shelf)', cls:'gold', zone:'top',
+        title:'Personalized Cloud Recommendations',
+        desc:'Learns from your Watched titles and 1–5 Star ratings across Movies and TV Shows to automatically build a tailored "Recommended For You" shelf — synced to your cloud account so swapping TVs never loses your taste profile!',
+        remote:'Home Hub → 🎬 Movies or 🍿 Shows → top shelf.',
+        tip:'Cross-provider title+year matching preserves your Watched & Star ratings even if you change IPTV providers!' },
+      { id:'vd_rate', label:'★ Rate 1–5 Stars  •  ✓ Mark Watched  •  + My List', cls:'green', zone:'grid',
+        title:'Cloud-Synced Ratings & Watchlist',
+        desc:'Open any Movie or TV Show to mark it Watched, give it a 1–5 Star rating, add it to My List, or watch its YouTube Trailer in 1 click.',
+        remote:'Movies / Shows → Open any title → click ★ Rate or ✓ Watched.',
+        tip:'Finishing 85%+ of a movie or 90%+ of an episode marks it Watched automatically!' },
+      { id:'vd_sub', label:'💬 OpenSubtitles Auto-Download', cls:'blue', zone:'grid',
+        title:'Built-In OpenSubtitles Search',
+        desc:'Missing subtitles on a movie? Open the player OK bar and click 💬 OpenSubtitles to search and attach matched SRT subtitles automatically without leaving the movie.',
+        remote:'Movie Player → OK → Row 2 → 💬 OpenSubtitles.',
+        tip:'Works even when your IPTV provider didn’t include embedded subtitle tracks.' },
+      { id:'vd_cloud', label:'☁ Google Drive Cloud DVR', cls:'gold', zone:'grid',
+        title:'Private Cloud DVR Storage',
+        desc:'Automatically upload completed DVR recordings to a private "StreamSync DVR" folder in your own Google Drive, stream them on any TV in the house, and optionally auto-delete local copies on small Firesticks.',
+        remote:'Advanced Options → ⏺ DVR & Cloud Storage → ☁ Google Drive Cloud DVR.',
+        tip:'Uses Google’s restricted drive.file scope so StreamSync can NEVER see your other Google Drive files.',
+        link:{ text:'☁ Open Google Drive 3-Step Setup Guide ↗', url:'https://streamsynciptv.github.io/google-drive-dvr.html' } },
+      { id:'vd_keyplays', label:'⚡ Sports Key Plays & ⏭ +3:00 Break Skip', cls:'green', zone:'grid',
+        title:'Smart DVR Sports Markers & Commercial Skip',
+        desc:'While recording live sports, StreamSync logs score/period changes onto the timeline as clickable ⚡ Key Play jump markers — and every DVR recording includes a 1-click ⏭ +3:00 Break button!',
+        remote:'DVR Recording Player → OK → ⚡ Key Plays or ⏭ +3:00 Break.',
+        tip:'Catch up on a 3-hour game in 15 minutes flat!' }
+    ]
+  },
+  {
+    id: 'options',
+    tab: '⚙ Advanced Options',
+    items: [
+      { id:'op_guide', icon:'📺', title:'Guide & Channels', tag:'CLEANUP', cls:'blue', group:'all',
+        desc:'Toggle One-Row Channel Variants (collapse SD/HD/FHD/4K), Hide Dead Channels, enable Translucent Guide Overlay, manage hidden categories, reorder Favorites, or enter Bulk Favorites selection mode.',
+        remote:'Home Hub → ⚙ Advanced Options → 📺 Guide & Channels.',
+        tip:'Turning on One-Row Channel Variants cuts guide clutter by up to 60%!' },
+      { id:'op_play', icon:'▶', title:'Playback & Audio', tag:'ENGINE', cls:'green', group:'all',
+        desc:'Switch Live TS vs HLS stream format, configure VOD buffer size, toggle Night Dialogue Audio & Auto Frame Rate, adjust global Audio Sync default, and set Sleep Timers.',
+        remote:'Home Hub → ⚙ Advanced Options → ▶ Playback & Audio.',
+        tip:'If your provider buffers on MPEG-TS, flipping to HLS format often solves it instantly.' },
+      { id:'op_dvr', icon:'⏺', title:'DVR & Cloud Storage', tag:'LOCAL / NAS / DRIVE', cls:'gold', group:'all',
+        desc:'Configure Live Rolling Timeshift (15–120 mins), pick USB or Home NAS (SMB) recording folders, or link Google Drive Cloud DVR via QR.',
+        remote:'Home Hub → ⚙ Advanced Options → ⏺ DVR & Cloud Storage.',
+        tip:'Use SMB/NAS or Google Drive if your TV box has limited internal storage.' },
+      { id:'op_home', icon:'🏆', title:'Sports & Whole-Home', tag:'MULTI-TV', cls:'green', group:'all',
+        desc:'Manage Whole-Home Connection Guard (stops 1-connection provider cutoffs across rooms!), Local LAN Tuner Sharing Relay (2 TVs watch 1 live connection!), Home Assistant Cinema Lights, Security Cameras, Spoiler-Free Mode & Travel Mode.',
+        remote:'Home Hub → ⚙ Advanced Options → 🏆 Sports & Whole-Home.',
+        tip:'LAN Tuner Relay lets a 2nd TV share the 1st TV’s live buffer over Wi-Fi using just ONE IPTV connection!' },
+      { id:'op_prof', icon:'👥', title:'Profiles & Kids', tag:'FAMILY', cls:'gold', group:'all',
+        desc:'Manage Household Profiles, Kids Bedtime Curfew (with 5-min wind-down & Parent PIN "Finish This Episode" override), Parental PIN locking, and Headless Family Setup QR for configuring a relative’s TV remotely.',
+        remote:'Home Hub → ⚙ Advanced Options → 👥 Profiles & Kids.',
+        tip:'You can also configure a parent’s Simple TV preset right from the Web Management Panel!' },
+      { id:'op_remote', icon:'🎛', title:'Remote & Display', tag:'TAKEOVER', cls:'purple', group:'all',
+        desc:'Enable TV Home Takeover Mode (zero-flash Home button intercept), Auto-Launch on TV Startup, UI Scale (85%–115%), Idle Auto-Return / OLED Ambient Dashboard, and full Remote Button Remapping.',
+        remote:'Home Hub → ⚙ Advanced Options → 🎛 Remote & Display.',
+        tip:'Map any unused color/app button on your TV remote to Instant Slow-Mo Replay, Commercial Bounce, or Smart Home!',
+        link:{ text:'🔓 Android 13/14 TV Takeover Unlock Guide ↗', url:'https://streamsynciptv.github.io/unlock-takeover.html' } },
+      { id:'op_sync', icon:'🌐', title:'Playlists & Web Sync', tag:'CLOUD', cls:'blue', group:'all',
+        desc:'Add/edit multiple Xtream, M3U, or Stalker/MAC playlists via Phone QR, attach external XMLTV EPG feeds with ±12h offset & smart auto-matching, link Trakt.tv, or open the Web Management Panel QR.',
+        remote:'Home Hub → ⚙ Advanced Options → 🌐 Playlists & Web Sync.',
+        tip:'Manage thousands of channels comfortably on a PC keyboard at streamsynciptv.github.io/panel!',
+        link:{ text:'🌐 Open Web Management Panel ↗', url:'https://streamsynciptv.github.io/panel/' } },
+      { id:'op_acct', icon:'👤', title:'Account & Updates', tag:'OTA v6.5', cls:'blue', group:'all',
+        desc:'Check & install in-app OTA updates straight from GitHub Releases (preserving Accessibility permissions!), view Trial/License activation status, open this Help & Video Tour, or sign out.',
+        remote:'Home Hub → ⚙ Advanced Options → 👤 Account & Updates.',
+        tip:'StreamSync automatically checks for new releases and shows a gold ⬆ Update badge on the Home Hub when one is ready.' }
+    ]
+  }
+];
+
+let activeScreenId = 'hub';
+let currentItemId = null;
+let voiceEnabled = true;
+let autoTourActive = false;
+let autoTourTimer = null;
+const visited = new Set(JSON.parse(localStorage.getItem('ss_tour_visited') || '[]'));
+
+const ALL_ITEMS = [];
+SCREENS.forEach(s => s.items.forEach(it => ALL_ITEMS.push({ ...it, screenId: s.id, screenTab: s.tab })));
+
+let chosenVoice = null;
+function pickBestVoice() {
+  if (!('speechSynthesis' in window)) return;
+  const voices = window.speechSynthesis.getVoices() || [];
+  if (!voices.length) return;
+  const preferred = [
+    v => /en[-_]US/i.test(v.lang) && /(Samantha|Aria|Jenny|Guy|Google US English|Natural|Enhanced|Premium)/i.test(v.name),
+    v => /en[-_]US/i.test(v.lang),
+    v => /^en/i.test(v.lang)
+  ];
+  for (const fn of preferred) {
+    const match = voices.find(fn);
+    if (match) { chosenVoice = match; return; }
+  }
+}
+if ('speechSynthesis' in window) {
+  pickBestVoice();
+  window.speechSynthesis.onvoiceschanged = pickBestVoice;
+}
+
+let speechGen = 0;
+
+function stopSpeech() {
+  speechGen++;
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  document.getElementById('speakingIndicator').classList.remove('on');
+}
+
+function speakText(text, onDone) {
+  stopSpeech();
+  const gen = speechGen;
+  if (!voiceEnabled || !('speechSynthesis' in window)) {
+    if (onDone) autoTourTimer = setTimeout(() => { if (gen === speechGen) onDone(); }, 4800);
+    return;
+  }
+  const u = new SpeechSynthesisUtterance(text);
+  if (chosenVoice) u.voice = chosenVoice;
+  u.lang = 'en-US';
+  u.rate = 1.03;
+  u.pitch = 1.0;
+  const ind = document.getElementById('speakingIndicator');
+  u.onstart = () => { if (gen === speechGen) ind.classList.add('on'); };
+  u.onend = () => {
+    if (gen !== speechGen) return;
+    ind.classList.remove('on');
+    if (onDone) autoTourTimer = setTimeout(() => { if (gen === speechGen) onDone(); }, 900);
+  };
+  u.onerror = () => {
+    if (gen !== speechGen) return;
+    ind.classList.remove('on');
+    if (onDone) autoTourTimer = setTimeout(() => { if (gen === speechGen) onDone(); }, 2500);
+  };
+  window.speechSynthesis.speak(u);
+}
+
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  const btn = document.getElementById('voiceToggle');
+  btn.textContent = voiceEnabled ? '🔊 Voice: ON' : '🔇 Voice: OFF';
+  btn.classList.toggle('on', voiceEnabled);
+  if (!voiceEnabled) stopSpeech();
+}
+
+function stopAutoTour() {
+  autoTourActive = false;
+  if (autoTourTimer) { clearTimeout(autoTourTimer); autoTourTimer = null; }
+  const btn = document.getElementById('autoTourBtn');
+  btn.textContent = '▶ Auto-Tour';
+  btn.classList.remove('playing');
+}
+
+function toggleAutoTour() {
+  if (autoTourActive) {
+    stopAutoTour();
+    stopSpeech();
+    return;
+  }
+  autoTourActive = true;
+  const btn = document.getElementById('autoTourBtn');
+  btn.textContent = '⏹ Stop Tour';
+  btn.classList.add('playing');
+  const scr = SCREENS.find(s => s.id === activeScreenId);
+  if (!scr || !scr.items.length) return;
+  const startIdx = Math.max(0, scr.items.findIndex(i => i.id === currentItemId));
+  runAutoTourStep(scr, startIdx);
+}
+
+function runAutoTourStep(scr, idx) {
+  if (!autoTourActive) return;
+  if (idx >= scr.items.length) {
+    stopAutoTour();
+    return;
+  }
+  openItem(scr.items[idx].id, () => {
+    if (autoTourActive) runAutoTourStep(scr, idx + 1);
+  });
+}
+
+function updateProgress() {
+  const pct = Math.round((visited.size / ALL_ITEMS.length) * 100);
+  document.getElementById('progText').textContent = `${visited.size} / ${ALL_ITEMS.length} explored`;
+  document.getElementById('progFill').style.width = `${pct}%`;
+  localStorage.setItem('ss_tour_visited', JSON.stringify([...visited]));
+}
+
+function renderTabs() {
+  const bar = document.getElementById('tabsBar');
+  bar.innerHTML = SCREENS.map(s =>
+    `<button class="tab-btn ${s.id === activeScreenId ? 'active' : ''}" onclick="selectScreen('${s.id}')">${s.tab}</button>`
+  ).join('');
+}
+
+function spotBtn(it) {
+  const isAct = it.id === currentItemId ? 'active' : '';
+  const isVis = visited.has(it.id) ? 'visited' : '';
+  return `<button class="spot ${it.cls || ''} ${isAct} ${isVis}" data-id="${it.id}" onclick="userTapItem('${it.id}')">${it.label}</button>`;
+}
+
+function tileBtn(it) {
+  const isAct = it.id === currentItemId ? 'active' : '';
+  const isVis = visited.has(it.id) ? 'visited' : '';
+  return `<button class="spot tile-spot ${isAct} ${isVis}" data-id="${it.id}" onclick="userTapItem('${it.id}')">
+    <div class="tile-top"><span class="ico">${it.icon}</span><span class="tag ${it.cls || ''}">${it.tag}</span></div>
+    <div class="name">${it.title}</div>
+  </button>`;
+}
+
+function renderStage() {
+  const scr = SCREENS.find(s => s.id === activeScreenId);
+  const stage = document.getElementById('tvStage');
+  document.getElementById('screenCountBadge').textContent = `${scr.items.length} interactive items`;
+
+  if (scr.id === 'hub') {
+    const top = scr.items.filter(i => i.zone === 'top');
+    const hero = scr.items.find(i => i.zone === 'hero');
+    const pip = scr.items.find(i => i.zone === 'pip');
+    const nav = scr.items.filter(i => i.zone === 'nav');
+    const apps = scr.items.filter(i => i.zone === 'apps');
+    stage.innerHTML = `
+      <div class="tv-section-label">TOP UTILITY BAR (ZERO SCROLLING)</div>
+      <div class="pill-row">
+        <span class="brand-pill" style="padding:7px 12px">StreamSync</span>
+        ${top.map(spotBtn).join('')}
+      </div>
+      <div class="hub-hero">
+        <div style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">
+          <div>
+            <div style="font-size:10px;font-weight:900;color:var(--blue)">NOW PLAYING • LIVE TV</div>
+            <div style="font-size:18px;font-weight:900;margin:3px 0">Championship Sports 4K</div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Tap ▶ Watch Full Screen or any StreamSync destination pill below.</div>
+            ${spotBtn(hero)}
+          </div>
+          <div>
+            <div class="tv-section-label" style="margin-top:4px">STREAMSYNC CONTENT TABS</div>
+            <div class="pill-row">${nav.map(spotBtn).join('')}</div>
+          </div>
+        </div>
+        <div class="pip-box">
+          <div style="font-size:11px;font-weight:900;color:var(--red)">● LIVE PREVIEW</div>
+          ${spotBtn(pip)}
+        </div>
+      </div>
+      <div class="tv-section-label">LOWER VIEWPORT • APPS CAROUSEL</div>
+      <div class="pill-row">${apps.map(spotBtn).join('')}</div>
+    `;
+  } else if (scr.id === 'cc') {
+    const smart = scr.items.filter(i => i.group === 'smart');
+    const sys = scr.items.filter(i => i.group === 'sys');
+    stage.innerHTML = `
+      <div class="tv-section-label" style="color:var(--green)">⚡ QUICK CONTROL CENTER — SMART HOME &amp; STREAMSYNC</div>
+      <div class="grid-3">${smart.map(tileBtn).join('')}</div>
+      <div class="tv-section-label">TV SYSTEM &amp; HARDWARE SHORTCUTS</div>
+      <div class="grid-2">${sys.map(tileBtn).join('')}</div>
+    `;
+  } else if (scr.id === 'live') {
+    const scrub = scr.items.find(i => i.zone === 'scrub');
+    const r1 = scr.items.filter(i => i.zone === 'row1');
+    const r2 = scr.items.filter(i => i.zone === 'row2');
+    const extra = scr.items.filter(i => i.zone === 'extra');
+    stage.innerHTML = `
+      <div class="tv-section-label">LIVE TV OK / CENTER BUTTON OVERLAY — TIMESHIFT SCRUBBER</div>
+      <div style="margin-bottom:10px">${spotBtn(scrub)}</div>
+      <div class="tv-section-label">ROW 1 — DVR &amp; PLAYBACK TRANSPORT</div>
+      <div class="pill-row">${r1.map(spotBtn).join('')}</div>
+      <div class="tv-section-label">ROW 2 — EVERYDAY WATCHING ACTIONS &amp; MORE TOOLS</div>
+      <div class="pill-row">${r2.map(spotBtn).join('')}</div>
+      <div class="tv-section-label">LIVE TV QUICK SHORTCUT</div>
+      <div class="pill-row">${extra.map(spotBtn).join('')}</div>
+    `;
+  } else if (scr.id === 'tools') {
+    const av = scr.items.filter(i => i.group === 'av');
+    const ext = scr.items.filter(i => i.group === 'ext');
+    stage.innerHTML = `
+      <div class="tv-section-label" style="color:var(--gold)">⚙ SLIDE-OVER PLAYER TOOLS — AUDIO &amp; VIDEO TWEAKS</div>
+      <div class="grid-3">${av.map(tileBtn).join('')}</div>
+      <div class="tv-section-label" style="color:var(--green)">WHOLE-HOME, TIMER &amp; SMART HOME</div>
+      <div class="grid-3">${ext.map(tileBtn).join('')}</div>
+    `;
+  } else if (scr.id === 'options') {
+    stage.innerHTML = `
+      <div class="tv-section-label" style="color:var(--blue)">⚙ ADVANCED OPTIONS — 8 ORGANIZED CATEGORIES</div>
+      <div class="grid-2">${scr.items.map(tileBtn).join('')}</div>
+    `;
+  } else {
+    const top = scr.items.filter(i => i.zone === 'top');
+    const grid = scr.items.filter(i => i.zone !== 'top');
+    stage.innerHTML = `
+      ${top.length ? `<div class="tv-section-label">TOP FILTERS &amp; QUICK ACCESS</div><div class="pill-row" style="margin-bottom:10px">${top.map(spotBtn).join('')}</div>` : ''}
+      <div class="tv-section-label">INTERACTIVE FEATURES ON THIS SCREEN</div>
+      <div class="pill-row">${grid.map(spotBtn).join('')}</div>
+    `;
+  }
+}
+
+function selectScreen(id) {
+  stopAutoTour();
+  stopSpeech();
+  activeScreenId = id;
+  currentItemId = null;
+  renderTabs();
+  renderStage();
+}
+
+function userTapItem(id) {
+  stopAutoTour();
+  openItem(id, null);
+}
+
+function openItem(id, onSpeechDone) {
+  const item = ALL_ITEMS.find(i => i.id === id);
+  if (!item) return;
+  if (item.screenId !== activeScreenId) {
+    activeScreenId = item.screenId;
+    renderTabs();
+  }
+  currentItemId = id;
+  visited.add(id);
+  updateProgress();
+  renderStage();
+
+  document.getElementById('shBadge').textContent = item.screenTab.toUpperCase();
+  document.getElementById('shTitle').textContent = (item.icon ? item.icon + ' ' : '') + item.title;
+  document.getElementById('shDesc').textContent = item.desc;
+  document.getElementById('shRemote').innerHTML = `<strong>🎮 On Your TV Remote:</strong> ${item.remote}`;
+  document.getElementById('shTip').innerHTML = `<strong>💡 Pro Tip:</strong> ${item.tip}`;
+
+  const linkEl = document.getElementById('shLink');
+  if (item.link) {
+    linkEl.href = item.link.url;
+    linkEl.textContent = item.link.text;
+    linkEl.style.display = 'inline-block';
+  } else {
+    linkEl.style.display = 'none';
+  }
+
+  document.getElementById('sheetBackdrop').classList.add('open');
+  const spoken = `${item.title}. ${item.desc} Tip: ${item.tip}`;
+  speakText(spoken, onSpeechDone);
+}
+
+function speakCurrent() {
+  if (!currentItemId) return;
+  const item = ALL_ITEMS.find(i => i.id === currentItemId);
+  if (!item) return;
+  const prevVoice = voiceEnabled;
+  voiceEnabled = true;
+  speakText(`${item.title}. ${item.desc} Tip: ${item.tip}`, null);
+  voiceEnabled = prevVoice;
+}
+
+function stepItem(delta) {
+  stopAutoTour();
+  const scr = SCREENS.find(s => s.id === activeScreenId);
+  if (!scr || !scr.items.length) return;
+  const idx = scr.items.findIndex(i => i.id === currentItemId);
+  const next = (idx + delta + scr.items.length) % scr.items.length;
+  openItem(scr.items[next].id, null);
+}
+
+function closeSheet() {
+  stopAutoTour();
+  stopSpeech();
+  document.getElementById('sheetBackdrop').classList.remove('open');
+}
+
+function onSearch(q) {
+  const box = document.getElementById('searchResults');
+  const query = (q || '').trim().toLowerCase();
+  if (!query) { box.style.display = 'none'; return; }
+  const hits = ALL_ITEMS.filter(it =>
+    (it.title + ' ' + (it.label || '') + ' ' + it.desc + ' ' + it.tip).toLowerCase().includes(query)
+  ).slice(0, 8);
+  if (!hits.length) {
+    const safeQ = query.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    box.innerHTML = `<div class="search-item"><small>No matching features found for "${safeQ}"</small></div>`;
+  } else {
+    box.innerHTML = hits.map(h => `
+      <div class="search-item" onclick="pickSearch('${h.id}')">
+        <div><strong>${h.icon ? h.icon + ' ' : ''}${h.title}</strong><small>${h.desc.slice(0, 68)}...</small></div>
+        <span class="scr-tag">${h.screenTab}</span>
+      </div>
+    `).join('');
+  }
+  box.style.display = 'block';
+}
+
+function pickSearch(id) {
+  document.getElementById('searchResults').style.display = 'none';
+  document.getElementById('searchInput').value = '';
+  userTapItem(id);
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.search-wrap')) {
+    document.getElementById('searchResults').style.display = 'none';
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeSheet();
+  if (document.getElementById('sheetBackdrop').classList.contains('open')) {
+    if (e.key === 'ArrowRight') stepItem(1);
+    if (e.key === 'ArrowLeft') stepItem(-1);
+  }
+});
+
+renderTabs();
+renderStage();
+updateProgress();
+</script>
+</body>
+</html>
