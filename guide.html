@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StreamSync IPTV — Complete User Guide &amp; Feature Tour</title>
+  <style>
+    :root {
+      --bg:#070A10; --panel:#0F172A; --card:#111827; --border:#1E293B;
+      --blue:#38BDF8; --gold:#FBBF24; --green:#34D399; --purple:#A78BFA;
+      --red:#F87171; --text:#F8FAFC; --muted:#94A3B8;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding:20px 16px 56px; }
+    .wrap { max-width:860px; margin:0 auto; }
+    .hero { background:linear-gradient(145deg,#122238,#0C1320); border:1px solid #263852; border-radius:18px; padding:26px; margin-bottom:18px; }
+    .badge { display:inline-block; background:rgba(56,189,248,0.16); color:var(--blue); padding:4px 11px; border-radius:999px; font-size:11px; font-weight:800; letter-spacing:0.4px; margin-bottom:10px; }
+    h1 { margin:0 0 8px; font-size:28px; color:#fff; }
+    h2 { margin:0 0 10px; font-size:18px; color:var(--gold); }
+    p, li { color:#CBD5E1; font-size:14px; line-height:1.6; }
+    .video-wrap { margin-top:16px; border-radius:14px; overflow:hidden; border:1.5px solid #283A56; background:#04070C; }
+    video { width:100%; display:block; max-height:460px; background:#000; }
+    .toc { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 18px; }
+    .toc a { text-decoration:none; background:#111B2D; color:var(--blue); border:1px solid #24334B; border-radius:10px; padding:7px 12px; font-size:12.5px; font-weight:700; }
+    .toc a:hover { background:#1A2A44; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:22px; margin-bottom:16px; }
+    details { background:#0B1220; border:1px solid #1E293B; border-radius:12px; padding:12px 16px; margin-bottom:10px; }
+    summary { cursor:pointer; font-weight:800; color:#fff; font-size:15px; list-style:none; display:flex; justify-content:space-between; align-items:center; }
+    summary::-webkit-details-marker { display:none; }
+    summary::after { content:"▾"; color:var(--blue); font-size:16px; }
+    details[open] summary::after { content:"▴"; }
+    details .inner { margin-top:10px; padding-top:10px; border-top:1px solid #1E293B; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-top:10px; }
+    .tile { background:#0B1220; border:1px solid #1E293B; border-radius:12px; padding:13px; }
+    .tile strong { display:block; color:#fff; font-size:13.5px; margin-bottom:4px; }
+    .tile span { color:var(--muted); font-size:12.5px; line-height:1.45; display:block; }
+    .kbd { display:inline-block; background:#060A12; border:1px solid #334155; border-radius:6px; padding:2px 7px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; color:var(--gold); font-weight:700; }
+    .links-row { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    a.pill { text-decoration:none; background:#142238; border:1px solid #2C4160; color:#fff; border-radius:10px; padding:10px 14px; font-size:13px; font-weight:700; }
+    a.pill.primary { background:var(--blue); color:#04111E; border:none; }
+    .footer { text-align:center; color:var(--muted); font-size:12px; margin-top:24px; }
+    .footer a { color:var(--blue); text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <span class="badge">STREAMSYNC IPTV v6.5 • OFFICIAL USER GUIDE</span>
+      <h1>📖 StreamSync IPTV Guide &amp; Feature Tour</h1>
+      <p>Everything you need to set up, customize, and master StreamSync IPTV on Android TV, Google TV, and Fire TV — zero painful remote typing required.</p>
+
+      <div class="video-wrap">
+        <video controls playsinline preload="metadata" poster="https://streamsynciptv.github.io/images/01_Home_Hub.png">
+          <source src="https://github.com/streamsynciptv/streamsync-releases/releases/download/media-v1/StreamSync_Tour.mp4" type="video/mp4" />
+          Your browser doesn't support HTML5 video.
+        </video>
+      </div>
+
+      <div class="links-row">
+        <a class="pill primary" href="https://streamsynciptv.github.io/panel/">🌐 Open Web Management Panel</a>
+        <a class="pill" href="https://streamsynciptv.github.io/home-assistant.html">🏡 Home Assistant Guide</a>
+        <a class="pill" href="https://streamsynciptv.github.io/google-drive-dvr.html">☁ Google Drive DVR Guide</a>
+        <a class="pill" href="https://streamsynciptv.github.io/unlock-takeover.html">🔓 TV Home Takeover Guide</a>
+      </div>
+    </div>
+
+    <div class="toc">
+      <a href="#setup">1. First-Time Setup</a>
+      <a href="#remote">2. Remote Cheat Sheet</a>
+      <a href="#hub">3. Home Hub &amp; Control Center</a>
+      <a href="#live">4. Live TV &amp; Player Tools</a>
+      <a href="#sports">5. Sports &amp; Multiview</a>
+      <a href="#dvr">6. DVR &amp; Cloud Storage</a>
+      <a href="#vod">7. Movies, Shows &amp; Ratings</a>
+      <a href="#smart">8. Whole-Home &amp; Smart Home</a>
+    </div>
+
+    <div class="card" id="remote">
+      <h2>🎮 TV Remote Shortcut Cheat Sheet</h2>
+      <div class="grid">
+        <div class="tile"><strong>On Live TV</strong><span><span class="kbd">OK</span> Open Clean Player Bar &amp; Tools<br><span class="kbd">▲ / ▼</span> Mini-Guide Channel Browser<br><span class="kbd">◀ / ▶</span> Instant Rewind / Fast-Forward<br><span class="kbd">Back</span> Jump right to your channel in the Guide</span></div>
+        <div class="tile"><strong>In the Live Guide</strong><span><span class="kbd">OK</span> Tune channel (click twice or full-screen)<br><span class="kbd">Hold OK</span> Favorite, Assign EPG, Hide, or Backup Feeds<br><span class="kbd">◀ Left at edge</span> Open Category &amp; Playlist Drawer</span></div>
+        <div class="tile"><strong>On the Home Hub</strong><span><span class="kbd">▲ Up</span> Jump to TV Input, Control Center &amp; Options<br><span class="kbd">▼ Down</span> Favorite Apps &amp; All Apps<br><span class="kbd">Hold OK on App</span> Pin, Move, App Info, or Uninstall<br><span class="kbd">Hold Back</span> Clean Exit StreamSync</span></div>
+      </div>
+    </div>
+
+    <div class="card" id="setup">
+      <h2>🚀 1. First-Time Setup (60 Seconds via Phone QR)</h2>
+      <details open>
+        <summary>Step 1 — Sign In or Create Free 7-Day Trial Account</summary>
+        <div class="inner">
+          <p>On launch, scan the <strong>QR code</strong> on the right side of the Sign-In screen with your phone (same Wi-Fi). Your phone's AutoFill / Password Manager fills your email &amp; password in seconds, and your TV signs in automatically with a <strong>7-Day Free Trial</strong>.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Step 2 — Add Playlists (Xtream, M3U, or Stalker/MAC)</summary>
+        <div class="inner">
+          <p>Scan the <strong>Add Playlist QR code</strong> from your phone to paste Xtream Codes, M3U URLs, or Stalker/Ministra MAC portals — plus optional backup failover server URLs and custom User-Agents. You can add multiple playlists and browse/favorite them all inside one unified Guide!</p>
+        </div>
+      </details>
+      <details>
+        <summary>Step 3 — Manage Everything from a PC/Phone Browser</summary>
+        <div class="inner">
+          <p>Open <a style="color:#38BDF8" href="https://streamsynciptv.github.io/panel/">streamsynciptv.github.io/panel</a> and sign in with your StreamSync account to edit playlists, reorder favorites, hide categories, configure Simple TV presets, and sync all your TVs within seconds.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="card" id="hub">
+      <h2>🏠 2. Home Hub, TV Input &amp; Quick Control Center</h2>
+      <ul>
+        <li><strong>Clean Top Bar:</strong> <strong>🔌 TV Input</strong> switches physical HDMI/Antenna inputs on built-in Google TVs (or Home Assistant TV/AVR inputs on streaming boxes); <strong>⚡ Control Center</strong> opens your slide-over quick panel; <strong>⚙ Advanced Options</strong> opens full app settings; <strong>🏠 TV Home</strong> escapes cleanly to the stock TV launcher.</li>
+        <li><strong>⚡ Quick Control Center:</strong> One slide-over drawer for Home Assistant, Send to TV, Hub Themes &amp; Custom Photo Wallpapers, Travel Mode, Switch Profile, Sleep Timer, 1-Click TV Tune-Up, Security Cameras, Offline VOD, Help &amp; Video Tour, Gemini, Play Store, Wi-Fi, Bluetooth, and TV Settings.</li>
+        <li><strong>TV Home Takeover Mode:</strong> Make StreamSync your TV's main launcher with zero-flash Home button intercept. See the <a style="color:#38BDF8" href="https://streamsynciptv.github.io/unlock-takeover.html">Android 13/14 Unlock Guide</a> if sideloaded.</li>
+      </ul>
+    </div>
+
+    <div class="card" id="live">
+      <h2>📺 3. Live TV Player &amp; Slide-Over Player Tools</h2>
+      <ul>
+        <li><strong>Clean 2-Row Player Bar (OK Button):</strong> Row 1 gives you spacious DVR/Timeshift controls (<strong>-30s, -10s, Pause, +10s, +30s, 0.5x Slow-Mo Instant Replay, Live</strong>). Row 2 gives 1-click access to <strong>🔄 Switch Feed</strong> (backup playlists &amp; HD/4K variants), <strong>💬 CC / Audio</strong>, <strong>⏱ Commercial Bounce</strong> (auto-return timer), <strong>● Record</strong>, and <strong>⚙ More Tools</strong>.</li>
+        <li><strong>⚙ More Tools Drawer:</strong> Fine-tune <strong>Audio Sync Offset</strong>, save <strong>Per-Channel Volume Boost (dB)</strong>, toggle <strong>🌙 Night Dialogue Audio</strong>, <strong>🎬 Auto Frame Rate (AFR)</strong>, <strong>📊 Stream Stats</strong>, launch <strong>⊞ Multiview</strong>, trigger <strong>🚶 Follow Me Room Handoff</strong>, set <strong>🌙 Sleep Timer</strong>, control <strong>🏡 Smart Home Lights</strong>, or hand off to <strong>VLC / MX Player</strong>.</li>
+        <li><strong>Cross-Playlist Failover &amp; One-Row Variants:</strong> Collapse duplicate SD/HD/FHD/4K channels into one Guide row, and automatically switch feeds if a channel stalls or goes off-air.</li>
+      </ul>
+    </div>
+
+    <div class="card" id="sports">
+      <h2>🏆 4. Sports Hub 2.0 &amp; Multiview</h2>
+      <ul>
+        <li><strong>Live Sports Hub:</strong> Loads today's live and upcoming NFL, NBA, MLB, NHL, College, and Soccer games in your TV's local timezone and matches them directly to your IPTV channels with 1 click.</li>
+        <li><strong>Score Tickers &amp; Spoiler-Free Mode:</strong> Follow favorite teams for live in-player score alerts and 15-minute kickoff reminders — or toggle <em>Spoiler-Free Mode</em> to hide all scores until you watch your recording.</li>
+        <li><strong>2-Screen Split / PiP Multiview:</strong> Watch two live games side-by-side or in corner PiP with instant audio swap and screen flip.</li>
+      </ul>
+    </div>
+
+    <div class="card" id="dvr">
+      <h2>⏺ 5. DVR, Rolling Timeshift &amp; Cloud Storage</h2>
+      <ul>
+        <li><strong>Live Timeshift &amp; Slow-Mo Replay:</strong> Pause, rewind, and play back live TV in 0.5x slow motion, then snap back to the live edge in one click.</li>
+        <li><strong>Schedule Recordings &amp; Key Plays:</strong> Record live or future EPG shows to internal storage, USB, SMB/NAS, or <a style="color:#38BDF8" href="https://streamsynciptv.github.io/google-drive-dvr.html">Google Drive Cloud DVR</a>. Sports recordings automatically log score-change <strong>⚡ Key Play</strong> jump markers and include a 1-click <strong>⏭ +3:00 Break</strong> commercial skip!</li>
+      </ul>
+    </div>
+
+    <div class="card" id="vod">
+      <h2>🎬 6. Movies, Shows, Ratings &amp; Recommendations</h2>
+      <ul>
+        <li><strong>Netflix-Style "Recommended For You":</strong> Mark movies &amp; episodes as <strong>Watched</strong> and rate them <strong>1–5 Stars</strong> — StreamSync syncs your history &amp; ratings to the cloud across all your TVs and builds personalized recommendation shelves automatically.</li>
+        <li><strong>OpenSubtitles, Offline Downloads &amp; Trakt:</strong> Auto-download matched subtitles inside the movie player, save VODs offline for flights/hotels, and sync watch history with Trakt.</li>
+      </ul>
+    </div>
+
+    <div class="card" id="smart">
+      <h2>🏡 7. Whole-Home, Family Profiles, Smart Home &amp; Travel Mode</h2>
+      <div class="grid">
+        <div class="tile"><strong>🏡 Home Assistant Cinema Lights</strong><span>Dim living room lights when a movie starts, gently brighten on pause, and restore on stop. <a style="color:#38BDF8" href="https://streamsynciptv.github.io/home-assistant.html">Setup Guide →</a></span></div>
+        <div class="tile"><strong>📡 Whole-Home Guard &amp; LAN Relay</strong><span>Prevent 1-connection provider cutoffs, hand off playback room-to-room ("Follow Me"), or relay one live stream across two TVs over local Wi-Fi!</span></div>
+        <div class="tile"><strong>👥 Profiles, Kids Curfew &amp; Simple TV</strong><span>Separate favorites &amp; watchlists per person, enforce Kids bedtime curfews with Parent PIN, or turn on big-tile Simple TV Mode for parents/grandparents.</span></div>
+        <div class="tile"><strong>✈️ Travel Mode</strong><span>Packing your Firestick or onn. box? Travel Mode skips unreachable home probes, pins Offline Downloads, and opens a built-in Hotel Wi-Fi Captive Portal browser with D-Pad cursor.</span></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      StreamSync IPTV • <a href="https://streamsynciptv.github.io/">Home</a> • <a href="https://streamsynciptv.github.io/panel/">Web Panel</a> • <a href="https://github.com/streamsynciptv/streamsync-releases/releases">Downloads</a>
+    </div>
+  </div>
+</body>
+</html>
