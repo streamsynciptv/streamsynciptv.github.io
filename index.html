@@ -105,6 +105,37 @@
     .card h3 { margin: 0 0 8px; font-size: 16px; color: var(--text); }
     .card p { margin: 0; font-size: 13.5px; color: var(--muted); }
 
+    .cloud-box {
+      background: linear-gradient(145deg, #0D1B2E, #0A111D);
+      border: 1.5px solid rgba(52, 211, 153, 0.45);
+      border-radius: 18px; padding: 28px;
+    }
+    .cloud-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.4);
+      color: var(--green); font-size: 11.5px; font-weight: 800; letter-spacing: 0.3px; margin-bottom: 12px;
+    }
+    .cloud-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 18px;
+    }
+    .cloud-item {
+      background: rgba(15, 23, 42, 0.78); border: 1px solid #1E324B; border-radius: 12px; padding: 15px;
+    }
+    .cloud-item strong { display: block; color: #fff; font-size: 14px; margin-bottom: 5px; }
+    .cloud-item span { display: block; color: var(--muted); font-size: 12.8px; line-height: 1.5; }
+    .video-spotlight {
+      background: linear-gradient(145deg, #101E34, #0B121E);
+      border: 1.5px solid rgba(56, 189, 248, 0.4);
+      border-radius: 18px; padding: 24px;
+      display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; align-items: center;
+    }
+    @media (max-width: 820px) { .video-spotlight { grid-template-columns: 1fr; } }
+    .video-frame {
+      border-radius: 12px; overflow: hidden; border: 1.5px solid #263A57; background: #04070C;
+    }
+    .video-frame video { width: 100%; display: block; aspect-ratio: 16/9; background: #000; }
+
     .install-box {
       background: linear-gradient(135deg, #0F172A, #111827);
       border: 1.5px solid rgba(56, 189, 248, 0.45);
@@ -143,11 +174,11 @@
   <main class="container">
     <section class="hero">
       <div class="eyebrow" id="versionBadge">📺 Built Natively for Android TV, Google TV &amp; Fire TV</div>
-      <h1>Your Entire TV Experience — Live TV, Sports, VOD, DVR &amp; Apps in One Hub</h1>
+      <h1>Set Up Once. Watch Seamlessly on Every TV in Your Home.</h1>
       <p>
-        StreamSync IPTV is a fast, remote-first media player featuring a unified Google TV-style hub,
-        built-in Sports Hub, Local &amp; Google Drive Cloud DVR, Household Profiles, Simple TV mode,
-        and instant multi-device cloud sync.
+        StreamSync IPTV is the living-room TV player other apps haven't caught up to: a unified Google TV-style Home Hub,
+        automatic <strong>StreamSync Cloud</strong> syncing across every room, Sports Hub 2.0 with Slow-Mo Instant Replay,
+        Google Drive Cloud DVR, Home Assistant Cinema Lights, and zero-typing Phone QR setup.
       </p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="https://github.com/streamsynciptv/streamsync-releases/releases/latest/download/StreamSync.IPTV.apk">⬇ Download Latest APK</a>
@@ -156,37 +187,108 @@
       </div>
       <p class="disclaimer">
         StreamSync IPTV is a media player only and does not provide or sell any channels, playlists, or IPTV content.
-        Bring your own Xtream Codes API or M3U playlist. Includes a 7-day free trial — no credit card required to start.
+        Bring your own Xtream Codes API, M3U, or Stalker/MAC playlist. Includes a 7-day free trial — no credit card required to start.
       </p>
     </section>
 
+    <section class="section" style="padding-top:10px">
+      <div class="video-spotlight">
+        <div class="video-frame">
+          <video controls playsinline preload="metadata" poster="./images/01_Home_Hub.png">
+            <source src="https://github.com/streamsynciptv/streamsync-releases/releases/download/media-v1/StreamSync_Tour.mp4" type="video/mp4" />
+            Your browser doesn't support HTML5 video.
+          </video>
+        </div>
+        <div>
+          <div class="cloud-badge" style="color:var(--blue);border-color:rgba(56,189,248,0.45);background:rgba(56,189,248,0.12)">🎬 3-MINUTE NARRATED 1080p TOUR</div>
+          <h2 style="font-size:24px;margin:0 0 10px">See StreamSync in Action — or Tap Every Button Yourself</h2>
+          <p style="color:var(--muted);font-size:14px;margin:0 0 16px">
+            Watch the guided 3-minute feature walkthrough right here, or launch our <strong>Interactive Voice &amp; Button Tour</strong> on your phone to click any menu and hear exactly what it does.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a class="btn" style="background:#34D399;color:#04111E;border-color:#34D399" href="./tour.html">🎮 Try Interactive Voice Tour</a>
+            <a class="btn" href="./guide.html">📖 Complete User Guide</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section">
-      <h2>Feature Highlights</h2>
-      <p class="sub">Everything engineered for effortless D-Pad navigation and zero-typing TV setup.</p>
+      <div class="cloud-box">
+        <div class="cloud-badge">☁ STREAMSYNC CLOUD — BUILT-IN WHOLE-HOME SYNC</div>
+        <h2 style="margin:0 0 8px">Why StreamSync Feels Effortless on Every TV</h2>
+        <p style="color:#CBD5E1;margin:0;font-size:15px;max-width:780px">
+          Most IPTV players treat every TV as an isolated island — forcing you to re-type playlists, rebuild favorites, and lose your movie watch history every time you add a TV or upgrade a Firestick.
+          <strong>StreamSync Cloud</strong> keeps your entire household automatically backed up and connected in real time:
+        </p>
+        <div class="cloud-grid">
+          <div class="cloud-item">
+            <strong>📺 Playlists, Favorites &amp; Custom Order</strong>
+            <span>Add Xtream, M3U, or Stalker playlists once (including backup failover servers &amp; custom EPG links). Every TV automatically pulls your exact Favorites list, hidden categories, and channel settings.</span>
+          </div>
+          <div class="cloud-item">
+            <strong>🎬 Movies, Shows &amp; Smart Recommendations</strong>
+            <span>Your Continue Watching timestamps, My List, Watched checkmarks, and 1–5 Star ratings stay synced across all TVs — powering a Netflix-style <em>Recommended For You</em> shelf that even survives changing providers!</span>
+          </div>
+          <div class="cloud-item">
+            <strong>🚶 Room-to-Room "Follow Me" &amp; Connection Guard</strong>
+            <span>Pause in the living room and resume the exact live second or movie timestamp in the bedroom. Connection Guard also warns before two rooms collide on a 1-connection provider — or shares 1 stream over local LAN Relay!</span>
+          </div>
+          <div class="cloud-item">
+            <strong>👥 Household Profiles, Kids &amp; Simple TV</strong>
+            <span>Separate Favorites, Watch History, and Watchlists for every family member — plus Kids bedtime curfews with Parent PIN and oversized Simple TV presets you can configure remotely for parents or grandparents.</span>
+          </div>
+          <div class="cloud-item">
+            <strong>🌐 Manage Everything from PC or Phone</strong>
+            <span>Skip painful remote typing forever. Drag-and-drop Favorites, edit playlists, tune EPG offsets, and push updates to every TV in the house in seconds from the Web Management Panel.</span>
+          </div>
+          <div class="cloud-item">
+            <strong>⚡ 60-Second New TV Setup</strong>
+            <span>Bought a new Google TV or packed a travel stick? Scan one Phone QR to sign in and watch your entire TV setup — channels, favorites, movies, ratings, and profiles — appear instantly.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Everything Built In — Zero Clutter</h2>
+      <p class="sub">Engineered natively for 10-foot D-Pad navigation so everyday controls are instant and power tools stay neatly tucked away.</p>
       <div class="grid">
         <div class="card">
-          <h3>🏠 Unified Home Hub &amp; TV Takeover</h3>
-          <p>Live TV PiP, Favorite &amp; All Apps carousels, quick TV tools, and optional Home-button takeover with startup &amp; wake auto-launch.</p>
+          <h3>🏠 Home Hub, TV Input &amp; Control Center</h3>
+          <p>Live TV PiP preview, Favorite &amp; All Apps carousels, 1-click HDMI / TV Input switching, Apple TV-style Quick Control Center, and optional zero-flash TV Home Takeover.</p>
         </div>
         <div class="card">
-          <h3>🏆 Built-In Sports Hub</h3>
-          <p>Live scores &amp; 7-day schedules across NFL, NBA, MLB, NHL, NCAA, MLS, Premier League &amp; UFC in your local TV timezone with auto-channel matching.</p>
+          <h3>📚 Unified Multi-Playlist Guide &amp; Failover</h3>
+          <p>Combine multiple playlists &amp; Favorites in one Guide, collapse duplicate SD/HD/FHD/4K channels into one row, auto-flag dead feeds, and switch or auto-failover to backup playlists seamlessly.</p>
         </div>
         <div class="card">
-          <h3>☁ Local &amp; Google Drive Cloud DVR</h3>
-          <p>30-min Live Timeshift, Series Passes, 1-connection shared Chase Play, plus QR-linked Google Drive uploads you can watch on any TV.</p>
+          <h3>🏆 Sports Hub 2.0, Slow-Mo &amp; Multiview</h3>
+          <p>Today's NFL, NBA, MLB, NHL, College &amp; Soccer games in local time with 1-click channel matching, 0.5x Live Slow-Mo Instant Replay, Commercial Bounce timer, and 2-Screen Split / PiP Multiview.</p>
         </div>
         <div class="card">
-          <h3>📚 One Row per Channel + Auto-Failover</h3>
-          <p>Optionally collapse SD/HD/FHD/4K/Backup duplicates into one clean Guide row with instant feed switching and automatic failover.</p>
+          <h3>☁ Local, NAS &amp; Google Drive Cloud DVR</h3>
+          <p>Rolling Live Timeshift, scheduled &amp; instant recordings to TV, USB, SMB/NAS, or your private Google Drive — complete with Sports ⚡ Key Play jump markers and 1-click +3:00 break skip.</p>
         </div>
         <div class="card">
-          <h3>👥 Household Profiles &amp; Simple TV</h3>
-          <p>Cloud-synced profiles for Main, Kids (blurred-art 4-digit PIN lock), and Parents/Guests (oversized Simple TV mode).</p>
+          <h3>🎬 Netflix-Style Movies, Shows &amp; Subtitles</h3>
+          <p>Personalized Recommended For You shelves from your 1–5 Star cloud ratings, Watched badges, auto-next episodes, built-in OpenSubtitles search, Trakt sync, and Offline VOD downloads.</p>
         </div>
         <div class="card">
-          <h3>🌐 PC/Phone Web Panel &amp; QR Setup</h3>
-          <p>Manage playlists, drag-and-drop favorites, EPG offsets, and profiles right from any browser — synced to every TV in seconds.</p>
+          <h3>🏡 Home Assistant Lights &amp; Security Cams</h3>
+          <p>Automatically dim living-room lights when a movie starts, brighten on pause, and restore on stop — plus 10-second live Doorbell &amp; Security Camera Auto-PiP right over Live TV.</p>
+        </div>
+        <div class="card">
+          <h3>🔊 Per-Channel Volume &amp; Night Dialogue</h3>
+          <p>Automatically remember volume boost/trim per channel (dB), toggle Late-Night Dialogue Mode, match native 24/30/60Hz Auto Frame Rate, and dial in exact Audio Sync Offset.</p>
+        </div>
+        <div class="card">
+          <h3>✈️ Hotel Travel Mode &amp; 1-Click Tune-Up</h3>
+          <p>Pack your streaming box anywhere: Travel Mode pins Offline Downloads, skips home probes, and includes a Hotel Wi-Fi Captive Portal browser — plus 1-tap TV Tune-Up cache &amp; latency checks.</p>
+        </div>
+        <div class="card">
+          <h3>📲 Phone QR Sign-In &amp; Send to TV</h3>
+          <p>Sign in with your phone's password manager via QR, paste playlists from your phone, or use Send to TV to search, launch channels, and nominate Movie Night picks from the couch.</p>
         </div>
       </div>
     </section>

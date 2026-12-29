@@ -1,5 +1,5 @@
 // StreamSync IPTV — Web Management Panel
-// Connects directly to Supabase Auth + Postgrest (providers & channel_preferences tables).
+// Connects directly to StreamSync Cloud sync service.
 
 const SUPABASE_URL = "https://szkeolmolnajpcazxuwp.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN6a2VvbG1vbG5hanBjYXp4dXdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2NTQ3ODgsImV4cCI6MjExMTIzMDc4OH0.irrxIUT0f6DMZIc1_w4z7dtHQieSKOLmE1p1bFUjKe4";
@@ -198,7 +198,7 @@ function switchTab(tabId) {
   document.querySelectorAll(".tab-section").forEach(s => s.classList.toggle("hidden", s.id !== `tab-${tabId}`));
 }
 
-// ---------------- Load & Save Supabase ----------------
+// ---------------- Load & Save StreamSync Cloud ----------------
 async function upsertOrUpdateByUserId(table, payload) {
   const { error } = await sb.from(table).upsert(payload, { onConflict: "user_id" });
   if (!error) return;
@@ -271,7 +271,7 @@ async function loadFromCloud(announce) {
 
     markDirty(false);
     renderAll();
-    if (announce) showToast("Reloaded latest settings from Supabase!");
+    if (announce) showToast("Reloaded latest settings from StreamSync Cloud!");
   } catch (e) {
     showToast("Failed to load cloud settings: " + (e.message || e), true);
   }
@@ -310,7 +310,7 @@ async function pushAllToCloud() {
 
     markDirty(false);
     renderSyncTab();
-    showToast("☁ Pushed to Supabase! Your TVs will sync automatically.");
+    showToast("☁ Pushed to StreamSync Cloud! Your TVs will sync automatically.");
   } catch (e) {
     showToast("Save failed: " + (e.message || e), true);
   }
